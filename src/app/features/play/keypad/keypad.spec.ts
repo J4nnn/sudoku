@@ -57,8 +57,8 @@ describe('Keypad', () => {
     const digits = Array.from(el.querySelectorAll<HTMLButtonElement>('button.digit'));
     expect(digits.length).toBe(9);
 
-    expect(digits[1].getAttribute('aria-label')).toBe('2, 3 left');
-    expect(digits[5].getAttribute('aria-label')).toBe('6, 0 left');
+    expect(digits[1].querySelector('.visually-hidden')?.textContent).toBe('2, 3 left');
+    expect(digits[5].querySelector('.visually-hidden')?.textContent).toBe('6, 0 left');
     expect(digits[5].disabled).toBe(true);
     expect(digits[5].classList.contains('digit--done')).toBe(true);
 
@@ -69,8 +69,8 @@ describe('Keypad', () => {
     await TestBed.inject(Router).navigateByUrl('/es');
     await fixture.whenStable();
     fixture.detectChanges();
-    expect(digits[4].getAttribute('aria-label')).toBe('5, queda 1');
-    expect(digits[1].getAttribute('aria-label')).toBe('2, quedan 3');
+    expect(digits[4].querySelector('.visually-hidden')?.textContent).toBe('5, queda 1');
+    expect(digits[1].querySelector('.visually-hidden')?.textContent).toBe('2, quedan 3');
   });
 
   it('emits tool actions and reflects undo, redo, and notesMode state', async () => {

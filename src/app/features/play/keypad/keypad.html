@@ -82,9 +82,9 @@
         [class.digit--done]="item.done"
         [class.digit--second-row-start]="item.digit === 6"
         [disabled]="disabled() || item.done"
-        [attr.aria-label]="item.ariaLabel"
         (click)="onDigit(item.digit)"
       >
+        <span class="visually-hidden">{{ item.label }}</span>
         <span class="digit__value" aria-hidden="true">{{ item.digit }}</span>
         <span class="digit__left" aria-hidden="true">{{ item.left }}</span>
       </button>

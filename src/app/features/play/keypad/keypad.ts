@@ -8,7 +8,7 @@ export interface KeypadDigitView {
   readonly digit: Digit;
   readonly left: number;
   readonly done: boolean;
-  readonly ariaLabel: string;
+  readonly label: string;
 }
 
 @Component({
@@ -42,7 +42,7 @@ export class Keypad {
         digit: d,
         left,
         done: left === 0,
-        ariaLabel: labelFor(d, left),
+        label: labelFor(d, left),
       };
     });
   });
