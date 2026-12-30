@@ -1,6 +1,9 @@
-import { Component, ElementRef, afterNextRender, inject, viewChild } from '@angular/core';
-import { Router, RouterLink, RouterOutlet } from '@angular/router';
+import { isPlatformBrowser } from '@angular/common';
+import { Component, ElementRef, PLATFORM_ID, inject, viewChild } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
 import { TuiButton, TuiRoot } from '@taiga-ui/core';
+import { Observable, filter, of, take } from 'rxjs';
 import { I18nService } from './core/i18n.service';
 import { SeoService } from './core/seo.service';
 import { Footer } from './shared/footer/footer';
@@ -20,8 +23,13 @@ export class App {
 
   constructor() {
     inject(SeoService);
+    if (!isPlatformBrowser(inject(PLATFORM_ID))) return;
     const router = inject(Router);
-    afterNextRender(() => {
+    // Until the first navigation ends, router.url reads '/' whatever the address is.
+    const settled: Observable<unknown> = router.navigated
+      ? of(true)
+      : router.events.pipe(filter((event) => event instanceof NavigationEnd));
+    settled.pipe(take(1), takeUntilDestroyed()).subscribe(() => {
       const redirect = this.i18n.preferredRedirect();
       if (!redirect) return;
       const { queryParams, fragment } = router.parseUrl(router.url);

@@ -47,4 +47,17 @@ describe('App', () => {
     await fixture.whenStable();
     expect(el.textContent).toContain('Página no encontrada');
   });
+
+  it('keeps unknown addresses even with a saved language', async () => {
+    localStorage.setItem('lang-preference', 'es');
+    await render('/nope');
+    expect(TestBed.inject(Router).url).toBe('/nope');
+  });
+
+  it('redirects / to the saved language', async () => {
+    localStorage.setItem('lang-preference', 'es');
+    const { fixture } = await render('/');
+    await fixture.whenStable();
+    expect(TestBed.inject(Router).url).toBe('/es');
+  });
 });
