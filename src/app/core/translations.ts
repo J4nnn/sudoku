@@ -36,7 +36,7 @@ export interface Translations {
 export const translations: Record<AppLang, Translations> = {
   en: {
     meta: {
-      title: 'Sudoku — Free Sudoku in English and Spanish',
+      title: 'Sudoku — play free in your browser',
       description:
         'Play free, distraction-free Sudoku in English and Spanish with pencil notes, hints, undo/redo, and light/dark themes.',
       locale: 'en_US',
@@ -62,7 +62,7 @@ export const translations: Record<AppLang, Translations> = {
   },
   es: {
     meta: {
-      title: 'Sudoku — Sudoku gratis en inglés y español',
+      title: 'Sudoku — juega gratis en tu navegador',
       description:
         'Juega Sudoku gratis y sin distracciones en inglés y español con notas, pistas, deshacer/rehacer y tema claro/oscuro.',
       locale: 'es_CO',
