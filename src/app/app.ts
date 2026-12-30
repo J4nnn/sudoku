@@ -6,13 +6,15 @@ import { TuiButton, TuiRoot } from '@taiga-ui/core';
 import { Observable, filter, of, take } from 'rxjs';
 import { I18nService } from './core/i18n.service';
 import { SeoService } from './core/seo.service';
+import { SettingsPanel } from './core/settings-panel';
+import { Settings } from './features/settings/settings';
 import { Footer } from './shared/footer/footer';
 import { Header } from './shared/header/header';
 
 /** Root shell: Taiga root, skip link, sticky header, routed page, footer. */
 @Component({
   selector: 'app-root',
-  imports: [RouterLink, RouterOutlet, TuiButton, TuiRoot, Header, Footer],
+  imports: [RouterLink, RouterOutlet, TuiButton, TuiRoot, Header, Footer, Settings],
   templateUrl: './app.html',
   styleUrl: './app.scss',
 })
@@ -20,6 +22,7 @@ export class App {
   private readonly i18n = inject(I18nService);
   private readonly main = viewChild<ElementRef<HTMLElement>>('main');
   protected readonly t = this.i18n.t;
+  protected readonly settingsOpen = inject(SettingsPanel).open;
 
   constructor() {
     inject(SeoService);

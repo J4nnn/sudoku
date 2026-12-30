@@ -15,4 +15,7 @@
     <router-outlet />
   </main>
   <app-footer />
+  @defer (when settingsOpen()) {
+    <app-settings />
+  }
 </tui-root>
