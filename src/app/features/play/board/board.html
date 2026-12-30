@@ -1,0 +1,52 @@
+<div
+  #grid
+  class="board"
+  role="grid"
+  [class.board--disabled]="disabled()"
+  [attr.aria-label]="t().board.label"
+  [attr.aria-disabled]="disabled() ? 'true' : null"
+>
+  @for (row of rows(); track row.index) {
+    <div class="board__row" role="row">
+      @for (cell of row.cells; track cell.index) {
+        <div
+          #cellEl
+          class="cell"
+          role="gridcell"
+          [class.cell--given]="cell.isGiven"
+          [class.cell--player]="!cell.isGiven && cell.value !== 0"
+          [class.cell--selected]="cell.isSelected"
+          [class.cell--peer]="cell.isPeer"
+          [class.cell--same-digit]="cell.isSameDigit"
+          [class.cell--wrong]="cell.isWrong"
+          [class.cell--box-right]="cell.boxRight"
+          [class.cell--box-bottom]="cell.boxBottom"
+          [class.cell--last-col]="cell.lastCol"
+          [class.cell--last-row]="cell.lastRow"
+          [attr.tabindex]="cell.tabindex"
+          [attr.aria-label]="cell.ariaLabel"
+          [attr.aria-selected]="cell.isSelected ? 'true' : 'false'"
+          [attr.aria-readonly]="cell.isGiven ? 'true' : null"
+          [attr.aria-invalid]="cell.isWrong ? 'true' : null"
+          (click)="onCellClick(cell.index)"
+          (keydown.enter)="onCellClick(cell.index)"
+          (focus)="onCellFocus(cell.index)"
+        >
+          @if (cell.value !== 0) {
+            <span class="cell__digit" aria-hidden="true">{{ cell.value }}</span>
+          } @else if (cell.noteSlots) {
+            <div class="cell__notes" aria-hidden="true">
+              @for (slot of cell.noteSlots; track slot.digit) {
+                <span class="cell__note" [class.cell__note--match]="slot.matching">
+                  @if (slot.present) {
+                    {{ slot.digit }}
+                  }
+                </span>
+              }
+            </div>
+          }
+        </div>
+      }
+    </div>
+  }
+</div>
