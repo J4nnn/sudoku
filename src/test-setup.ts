@@ -1,3 +1,5 @@
+import { beforeEach } from 'vitest';
+
 // jsdom gaps for browser APIs the app touches.
 
 if (typeof window.matchMedia !== 'function') {
@@ -15,3 +17,6 @@ if (typeof window.matchMedia !== 'function') {
     }),
   });
 }
+
+// Spec files can share one jsdom window, so saved state must not leak between them.
+beforeEach(() => localStorage.clear());
