@@ -48,8 +48,8 @@ export class PuzzleGenerator {
     }
     worker.onmessage = ({ data }: MessageEvent<PuzzleReply>) => this.settle(data);
     // One failure takes every pending call down with it: a crashed worker answers none of them.
-    worker.onerror = () => this.stop('The puzzle worker crashed');
-    worker.onmessageerror = () => this.stop('The puzzle worker sent an unreadable reply');
+    worker.onerror = () => this.stop('The puzzle worker crashed', worker);
+    worker.onmessageerror = () => this.stop('The puzzle worker sent an unreadable reply', worker);
     return worker;
   }
 
@@ -57,13 +57,19 @@ export class PuzzleGenerator {
     return new Promise((resolve, reject) => {
       const request: PuzzleRequest = { id: ++this.lastId, difficulty };
       this.pending.set(request.id, { resolve, reject });
-      worker.postMessage(request);
+      try {
+        worker.postMessage(request);
+      } catch (error) {
+        this.pending.delete(request.id);
+        reject(error instanceof Error ? error : new Error(String(error)));
+      }
     });
   }
 
   private async generateOnMainThread(difficulty: Difficulty): Promise<Puzzle> {
     // Lets the browser paint the loading state before the thread is busy.
     await new Promise((resolve) => setTimeout(resolve));
+    if (this.destroyed) throw new Error('The puzzle generator was destroyed');
     return generatePuzzle(difficulty);
   }
 
@@ -76,7 +82,9 @@ export class PuzzleGenerator {
   }
 
   /** Drops the worker, so the next call starts a new one, and rejects what it left unanswered. */
-  private stop(reason: string): void {
+  private stop(reason: string, source = this.worker): void {
+    // A late error from a worker that was already replaced must not touch its successor.
+    if (source !== this.worker) return;
     this.worker?.terminate();
     this.worker = null;
     const calls = [...this.pending.values()];

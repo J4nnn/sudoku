@@ -124,6 +124,21 @@ describe('PuzzleGenerator', () => {
     },
   );
 
+  it('ignores a late error from a worker that was already replaced', async () => {
+    const service = createService();
+    const lost = service.generate('easy');
+    const [crashed] = FakeWorker.created;
+    crashed.onerror?.();
+    await expect(lost).rejects.toThrow('crashed');
+
+    const next = service.generate('medium');
+    crashed.onerror?.();
+    const fresh = FakeWorker.created[1];
+    expect(fresh.terminated).toBe(false);
+    fresh.answer(fresh.requests[0]);
+    await expect(next).resolves.toBe(PUZZLES.medium);
+  });
+
   it('terminates the worker and rejects open and later calls when destroyed', async () => {
     const service = createService();
     const open = service.generate('easy');
@@ -151,6 +166,13 @@ describe('PuzzleGenerator', () => {
       expect(done).not.toHaveBeenCalled();
       await vi.runAllTimersAsync();
       expect(grade((await call).givens)).toBe('medium');
+    });
+
+    it('rejects instead of generating once destroyed', async () => {
+      vi.stubGlobal('Worker', undefined);
+      const call = createService().generate('easy');
+      TestBed.resetTestingModule();
+      await expect(call).rejects.toThrow('destroyed');
     });
 
     it('generates when the worker cannot be constructed', async () => {
