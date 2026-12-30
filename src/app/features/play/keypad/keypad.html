@@ -6,8 +6,10 @@
       appearance="secondary"
       size="s"
       class="tool"
-      [disabled]="disabled() || !canUndo()"
-      (click)="undo.emit()"
+      [attr.aria-disabled]="!canUndo() || null"
+      [disabled]="disabled()"
+      [tuiAppearanceState]="canUndo() ? null : 'disabled'"
+      (click)="canUndo() && undo.emit()"
     >
       <tui-icon class="tool__icon" icon="@tui.undo-2" aria-hidden="true" />
       <span class="tool__label">{{ t().keypad.undo }}</span>
@@ -19,8 +21,10 @@
       appearance="secondary"
       size="s"
       class="tool"
-      [disabled]="disabled() || !canRedo()"
-      (click)="redo.emit()"
+      [attr.aria-disabled]="!canRedo() || null"
+      [disabled]="disabled()"
+      [tuiAppearanceState]="canRedo() ? null : 'disabled'"
+      (click)="canRedo() && redo.emit()"
     >
       <tui-icon class="tool__icon" icon="@tui.redo-2" aria-hidden="true" />
       <span class="tool__label">{{ t().keypad.redo }}</span>
@@ -81,7 +85,9 @@
         class="digit"
         [class.digit--done]="item.done"
         [class.digit--second-row-start]="item.digit === 6"
-        [disabled]="disabled() || item.done"
+        [attr.aria-disabled]="item.done || null"
+        [disabled]="disabled()"
+        [tuiAppearanceState]="item.done ? 'disabled' : null"
         (click)="onDigit(item.digit)"
       >
         <span class="visually-hidden">{{ item.label }}</span>

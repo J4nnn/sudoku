@@ -11,11 +11,16 @@ export interface KeypadDigitView {
   readonly label: string;
 }
 
+/**
+ * The tools and digits. A button with nothing left to do is `aria-disabled`, not `disabled`: it may
+ * have just been pressed, and disabling a focused button drops the focus.
+ */
 @Component({
   selector: 'app-keypad',
   imports: [TuiButton, TuiIcon],
   templateUrl: './keypad.html',
   styleUrl: './keypad.scss',
+  host: { '(keydown.enter)': 'onEnter($event)' },
 })
 export class Keypad {
   protected readonly t = inject(I18nService).localize(PLAY_TRANSLATIONS);
@@ -46,6 +51,11 @@ export class Keypad {
       };
     });
   });
+
+  /** Holding Enter repeats the click, which would spend a hint each time. */
+  protected onEnter(event: Event): void {
+    if ((event as KeyboardEvent).repeat) event.preventDefault();
+  }
 
   protected onDigit(d: Digit): void {
     if (this.disabled() || (this.remaining()[d] ?? 0) <= 0) return;

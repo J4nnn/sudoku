@@ -59,7 +59,8 @@ describe('Keypad', () => {
 
     expect(digits[1].querySelector('.visually-hidden')?.textContent).toBe('2, 3 left');
     expect(digits[5].querySelector('.visually-hidden')?.textContent).toBe('6, 0 left');
-    expect(digits[5].disabled).toBe(true);
+    expect(digits[5].getAttribute('aria-disabled')).toBe('true');
+    expect(digits[1].hasAttribute('aria-disabled')).toBe(false);
     expect(digits[5].classList.contains('digit--done')).toBe(true);
 
     digits[1].click();
@@ -79,8 +80,8 @@ describe('Keypad', () => {
     expect(tools.length).toBe(5);
     const [undoBtn, redoBtn, eraseBtn, notesBtn, hintBtn] = tools;
 
-    expect(undoBtn.disabled).toBe(false);
-    expect(redoBtn.disabled).toBe(true);
+    expect(undoBtn.hasAttribute('aria-disabled')).toBe(false);
+    expect(redoBtn.getAttribute('aria-disabled')).toBe('true');
     expect(notesBtn.getAttribute('aria-pressed')).toBe('false');
 
     undoBtn.click();
@@ -95,7 +96,33 @@ describe('Keypad', () => {
     fixture.detectChanges();
     expect(notesBtn.getAttribute('aria-pressed')).toBe('true');
     expect(notesBtn.classList.contains('tool--active')).toBe(true);
-    expect(redoBtn.disabled).toBe(false);
+    expect(redoBtn.hasAttribute('aria-disabled')).toBe(false);
+  });
+
+  it('keeps the focus on a button that has nothing left to do', async () => {
+    const { fixture, host, el } = await setup('/');
+    document.body.append(el);
+    const undoBtn = el.querySelector<HTMLButtonElement>('button.tool');
+    undoBtn?.focus();
+    host.canUndo.set(false);
+    fixture.detectChanges();
+    expect(undoBtn?.disabled).toBe(false);
+    expect(document.activeElement).toBe(undoBtn);
+    undoBtn?.click();
+    expect(host.events).toEqual([]);
+  });
+
+  it('does not repeat an action while Enter is held', async () => {
+    const { el } = await setup('/');
+    const hintBtn = [...el.querySelectorAll('button.tool')].at(-1);
+    const enter = (repeat: boolean) => {
+      const init = { key: 'Enter', repeat, bubbles: true, cancelable: true };
+      const event = new KeyboardEvent('keydown', init);
+      hintBtn?.dispatchEvent(event);
+      return event.defaultPrevented;
+    };
+    expect(enter(false)).toBe(false);
+    expect(enter(true)).toBe(true);
   });
 
   it('disables all buttons when disabled is true', async () => {
