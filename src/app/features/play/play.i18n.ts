@@ -209,7 +209,7 @@ export const PLAY_TRANSLATIONS: Record<AppLang, PlayTranslations> = {
     confirmAbandon: {
       title: '¿Empezar un juego nuevo?',
       text: 'Se perderá tu progreso actual.',
-      yes: 'Empezar nuevo',
+      yes: 'Empezar juego nuevo',
       no: 'Seguir jugando',
     },
     announcements: {

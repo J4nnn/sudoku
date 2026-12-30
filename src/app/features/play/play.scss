@@ -45,8 +45,11 @@
   max-inline-size: 34rem;
   margin-inline: auto;
 
+  // Not `display: none`: a live region has to exist before its text does. Out of the flow it
+  // takes no grid gap, which a phone has no room for.
   &:empty {
-    display: none;
+    position: absolute;
+    inline-size: auto;
   }
 }
 

@@ -90,8 +90,6 @@ export class Play {
     return `${this.t().page.timerLabel}: ${spoken}`;
   });
 
-  private lastRequested: Difficulty = 'easy';
-
   constructor() {
     afterNextRender(() => void this.store.start());
 
@@ -124,7 +122,7 @@ export class Play {
   }
 
   protected retry(): void {
-    this.newGame(this.lastRequested);
+    this.requestGame(this.store.requested());
   }
 
   protected enter(digit: Digit, invertNotes = false): void {
@@ -185,6 +183,10 @@ export class Play {
 
     const command = commandFor(event, event.repeat);
     if (!command) return;
+    // Speech input can type stray letters, and a hint can't be taken back (WCAG 2.1.4).
+    const isLetter = command.type === 'notes' || command.type === 'hint';
+    const inGame = target instanceof Element && target.closest('app-board, app-keypad') !== null;
+    if (isLetter && !inGame) return;
     event.preventDefault();
     this.run(command);
   }
@@ -214,7 +216,6 @@ export class Play {
   }
 
   private newGame(difficulty: Difficulty): void {
-    this.lastRequested = difficulty;
     void this.store.newGame(difficulty);
   }
 
@@ -241,6 +242,7 @@ export class Play {
   }
 
   private announce(message: string): void {
-    this.announcement.set(message);
+    // The same text twice changes nothing on the page, so a screen reader would stay silent.
+    this.announcement.update((last) => (last === message ? `${message}\u00a0` : message));
   }
 }
