@@ -62,8 +62,9 @@ Every version in `package.json` is exact (no `^`/`~`), and `bunfig.toml` sets
 - **Motion.** Respect `prefers-reduced-motion` (global rule in `src/styles.scss`).
 - **SEO.** Keep `SITE_CONFIG`, `src/index.html`, and `public/sitemap.xml` in sync.
 
-- **Vercel.** `framework` is `null` on purpose: the `angular` preset answers unknown URLs with
-  `index.html` and a 200. As a plain static site they get `404.html` with a real 404.
+- **Vercel.** `vercel.json` spells out `routes` on purpose. Vercel detects Angular and appends a
+  catch-all to `index.html` that answers unknown URLs with a 200; the explicit last route
+  comes before it and serves `404.html` with a real 404.
 
 ## Code conventions
 
