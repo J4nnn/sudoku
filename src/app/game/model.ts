@@ -76,8 +76,7 @@ export function boxOf(cell: number): number {
 export const PEERS: readonly (readonly number[])[] = Array.from({ length: CELL_COUNT }, (_, a) =>
   Array.from({ length: CELL_COUNT }, (_, b) => b).filter(
     (b) =>
-      b !== a &&
-      (rowOf(a) === rowOf(b) || columnOf(a) === columnOf(b) || boxOf(a) === boxOf(b)),
+      b !== a && (rowOf(a) === rowOf(b) || columnOf(a) === columnOf(b) || boxOf(a) === boxOf(b)),
   ),
 );
 
