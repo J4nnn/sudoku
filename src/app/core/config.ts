@@ -1,0 +1,20 @@
+/**
+ * Single source of truth for identity and URLs.
+ * src/index.html hardcodes some of these for the prerendered shell (SEO tags,
+ * JSON-LD) — change both together.
+ */
+export const SITE_CONFIG = {
+  name: 'Sudoku',
+  authorName: 'Janer Vega',
+  siteUrl: 'https://sudoku.j4nn.dev',
+  portfolioUrl: 'https://www.j4nn.dev',
+} as const;
+
+/**
+ * Strips the hash/query and any trailing slashes from `path` and returns an absolute,
+ * canonical URL under `SITE_CONFIG.siteUrl`. The root path always canonicalizes to '/'.
+ */
+export function toCanonicalUrl(path: string): string {
+  const cleanPath = path.split('#')[0].split('?')[0].replace(/\/+$/, '');
+  return `${SITE_CONFIG.siteUrl}${cleanPath || '/'}`;
+}

@@ -1,0 +1,26 @@
+.skip-link {
+  position: fixed;
+  inset-block-start: 0.75rem;
+  inset-inline-start: 0.75rem;
+  z-index: 2;
+
+  &:not(:focus):not(:focus-visible) {
+    inline-size: 1px;
+    block-size: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+.page {
+  display: block;
+  max-inline-size: var(--page-max-width);
+  margin-inline: auto;
+  padding-inline: var(--page-gutter);
+
+  &:focus {
+    outline: none;
+  }
+}

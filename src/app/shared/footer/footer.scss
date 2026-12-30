@@ -1,0 +1,28 @@
+:host {
+  display: block;
+  background: var(--tui-background-base-alt);
+  border-block-start: 1px solid var(--tui-border-normal);
+  color: var(--tui-text-secondary);
+  font: var(--tui-typography-body-s);
+}
+
+.footer {
+  max-inline-size: var(--page-max-width);
+  margin-inline: auto;
+  padding: 1.5rem var(--page-gutter);
+  text-align: center;
+}
+
+.footer__copy {
+  margin: 0;
+}
+
+.footer__link {
+  color: var(--tui-text-action);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+
+  &:hover {
+    color: var(--tui-text-action-hover);
+  }
+}

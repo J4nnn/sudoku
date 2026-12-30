@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Sudoku — Free Sudoku in English and Spanish</title>
+    <base href="/" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <!-- Defaults for the prerendered shell; SeoService rewrites them per language. -->
+    <meta
+      name="description"
+      content="Play free, distraction-free Sudoku in English and Spanish with pencil notes, hints, undo/redo, and light/dark themes."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Sudoku" />
+    <meta name="twitter:card" content="summary" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": ["WebApplication", "Game"],
+        "name": "Sudoku",
+        "url": "https://sudoku.j4nn.dev",
+        "description": "Play free, distraction-free Sudoku in English and Spanish with pencil notes, hints, undo/redo, and light/dark themes.",
+        "applicationCategory": "GameApplication",
+        "operatingSystem": "Any",
+        "inLanguage": ["en", "es"],
+        "isAccessibleForFree": true,
+        "author": {
+          "@type": "Person",
+          "name": "Janer Vega",
+          "url": "https://www.j4nn.dev"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <!-- Apply the saved or system theme before Angular boots, so the prerendered page
+         never flashes light. Same key and attribute TUI_DARK_MODE uses. -->
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('tuiDark');
+          var dark = saved
+            ? saved === 'true'
+            : window.matchMedia('(prefers-color-scheme: dark)').matches;
+          if (dark) document.body.setAttribute('tuiTheme', 'dark');
+        } catch (e) {}
+      })();
+    </script>
+    <app-root></app-root>
+  </body>
+</html>

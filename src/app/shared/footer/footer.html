@@ -1,0 +1,10 @@
+<footer class="footer">
+  <p class="footer__copy">
+    {{ t().footer.madeBy }}
+    <a class="footer__link" rel="noopener" target="_blank" [href]="portfolioUrl()">
+      {{ authorName }}
+      <span class="visually-hidden">{{ t().newTab }}</span>
+    </a>
+    · {{ t().footer.builtWith }}
+  </p>
+</footer>

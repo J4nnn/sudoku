@@ -1,0 +1,18 @@
+<tui-root id="top">
+  <a
+    appearance="primary"
+    class="skip-link"
+    size="s"
+    tuiButton
+    [routerLink]="[]"
+    fragment="main"
+    (click)="focusMain()"
+  >
+    {{ t().header.skipToContent }}
+  </a>
+  <app-header />
+  <main #main id="main" class="page" tabindex="-1">
+    <router-outlet />
+  </main>
+  <app-footer />
+</tui-root>

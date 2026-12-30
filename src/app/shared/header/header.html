@@ -1,0 +1,51 @@
+<header>
+  <tui-app-bar size="l">
+    <a tuiSlot="start" class="brand" [routerLink]="home()" [attr.aria-label]="t().header.home">
+      {{ name }}
+    </a>
+
+    <button
+      appearance="flat"
+      size="s"
+      tuiIconButton
+      tuiSlot="end"
+      type="button"
+      class="settings"
+      iconStart="@tui.settings"
+      [title]="t().header.settings"
+      (click)="openSettings()"
+    >
+      {{ t().header.settings }}
+    </button>
+
+    <a
+      appearance="flat"
+      size="s"
+      tuiIconButton
+      tuiSlot="end"
+      class="lang"
+      [routerLink]="otherLangPath()"
+      [attr.hreflang]="otherLang()"
+      [attr.lang]="otherLang()"
+      [attr.aria-label]="t().header.langSwitch"
+      [title]="t().header.langSwitch"
+      (click)="switchLang()"
+    >
+      <img alt="" class="flag" height="20" width="20" [src]="otherLangFlag() | tuiFlag" />
+    </a>
+
+    <button
+      appearance="flat"
+      size="s"
+      tuiIconButton
+      tuiSlot="end"
+      type="button"
+      class="theme"
+      [iconStart]="darkMode() ? '@tui.sun' : '@tui.moon'"
+      [title]="themeLabel()"
+      (click)="toggleTheme()"
+    >
+      {{ themeLabel() }}
+    </button>
+  </tui-app-bar>
+</header>
