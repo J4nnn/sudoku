@@ -363,6 +363,94 @@ describe('GameStore', () => {
     expect(store.game()?.puzzle.difficulty).toBe('hard');
   });
 
+  it('resumes the timer when newGame fails with a game in play', async () => {
+    vi.useFakeTimers();
+    const { store, generator } = configure();
+    await store.newGame('easy');
+    generator.enqueueRejected();
+    await store.newGame('hard');
+    expect(store.requested()).toBe('hard');
+    vi.advanceTimersByTime(3000);
+    expect(store.game()?.elapsedSeconds).toBe(3);
+  });
+
+  it('does not count the time the computer slept', async () => {
+    vi.useFakeTimers();
+    const { store } = configure();
+    await store.newGame('easy');
+    vi.advanceTimersByTime(2000);
+    const now = performance.now();
+    vi.spyOn(performance, 'now').mockReturnValue(now + 3_600_000);
+    vi.advanceTimersByTime(1000);
+    expect(store.game()?.elapsedSeconds).toBeLessThanOrEqual(7);
+  });
+
+  describe('with the game open in another tab', () => {
+    function saveInOtherTab(state: ReturnType<typeof createGame>): void {
+      saveGame(state);
+      const newValue = localStorage.getItem(GAME_STORAGE_KEY);
+      window.dispatchEvent(new StorageEvent('storage', { key: GAME_STORAGE_KEY, newValue }));
+    }
+
+    it('takes over its moves instead of overwriting them', async () => {
+      vi.useFakeTimers();
+      const { store } = configure();
+      await store.newGame('easy');
+      store.select(2);
+      const game = store.game();
+      if (!game) throw new Error('no game');
+
+      saveInOtherTab(enterDigit(game, 3, 6, true));
+      expect(store.game()?.values[3]).toBe(6);
+      expect(store.selected()).toBe(2);
+
+      vi.advanceTimersByTime(6000);
+      expect(loadGame()?.values[3]).toBe(6);
+      expect(loadGame()?.elapsedSeconds).toBeGreaterThanOrEqual(5);
+    });
+
+    it('drops the selection when the other tab started a different puzzle', async () => {
+      const { store } = configure();
+      await store.newGame('easy');
+      store.select(2);
+      saveInOtherTab(createGame(makePuzzle('hard', [2, 3])));
+      expect(store.game()?.puzzle.difficulty).toBe('hard');
+      expect(store.selected()).toBeNull();
+    });
+
+    it('lets a new game win, but takes over the moves if generating it fails', async () => {
+      const { store, generator } = configure();
+      await store.newGame('easy');
+      const game = store.game();
+      if (!game) throw new Error('no game');
+
+      const deferred = generator.enqueueDeferred();
+      const pending = store.newGame('hard');
+      saveInOtherTab(enterDigit(game, 3, 6, true));
+      expect(store.game()?.values[3]).toBe(0);
+      deferred.reject(new Error('no'));
+      await pending;
+      expect(store.game()?.values[3]).toBe(6);
+      expect(store.generationFailed()).toBe(true);
+    });
+
+    it('ignores other keys, cleared storage and damaged saves', async () => {
+      const { store } = configure();
+      await store.newGame('easy');
+      const game = store.game();
+      for (const init of [
+        { key: 'other', newValue: 'x' },
+        { key: GAME_STORAGE_KEY, newValue: null },
+      ]) {
+        window.dispatchEvent(new StorageEvent('storage', init));
+      }
+      localStorage.setItem(GAME_STORAGE_KEY, '{broken');
+      const broken = { key: GAME_STORAGE_KEY, newValue: '{broken' };
+      window.dispatchEvent(new StorageEvent('storage', broken));
+      expect(store.game()).toBe(game);
+    });
+  });
+
   it('counts monotonic visible playing time, throttles timer saves to 5s, and flushes on hide/pagehide/destroy', async () => {
     vi.useFakeTimers();
     const { store, generator } = configure();

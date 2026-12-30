@@ -25,12 +25,14 @@ import { findHintCell } from '../game/hint';
 import { CELL_COUNT, DIGITS, Difficulty, Digit, GameState, SIZE } from '../game/model';
 import { PuzzleGenerator } from './puzzle-generator';
 import { SettingsStore } from './settings.store';
-import { loadGame, saveGame } from './storage';
+import { GAME_STORAGE_KEY, loadGame, saveGame } from './storage';
 
 export type GamePhase = 'idle' | 'generating' | 'playing' | 'won' | 'failed';
 
 const TIMER_TICK_MS = 1000;
 const TIMER_SAVE_INTERVAL_MS = 5000;
+/** The timer samples every second; a longer gap means the computer slept, not that you played. */
+const MAX_SAMPLE_MS = 5000;
 const EMPTY_WRONG_SET: ReadonlySet<number> = new Set<number>();
 
 @Injectable({ providedIn: 'root' })
@@ -46,6 +48,7 @@ export class GameStore {
   private readonly notesModeState = signal(false);
   private readonly generatingState = signal(false);
   private readonly generationFailedState = signal(false);
+  private readonly requestedState = signal<Difficulty>('easy');
 
   private startPromise: Promise<void> | null = null;
   private generationRequestId = 0;
@@ -55,12 +58,15 @@ export class GameStore {
   private lastTimerSaveMs = 0;
   private dirtyTimer = false;
   private destroyed = false;
+  private savedElsewhere = false;
 
   readonly game: Signal<GameState | null> = this.gameState.asReadonly();
   readonly selected: Signal<number | null> = this.selectedState.asReadonly();
   readonly notesMode: Signal<boolean> = this.notesModeState.asReadonly();
   /** True when the latest puzzle generation failed, even if an earlier game remains active. */
   readonly generationFailed: Signal<boolean> = this.generationFailedState.asReadonly();
+  /** The difficulty last asked for, which is the one to retry when generation fails. */
+  readonly requested: Signal<Difficulty> = this.requestedState.asReadonly();
 
   readonly phase: Signal<GamePhase> = computed(() => {
     if (this.generatingState()) {
@@ -140,15 +146,29 @@ export class GameStore {
       }
     };
 
+    // Another tab saved a move. Without this, the next save here would overwrite it.
+    const onStorage = (event: StorageEvent): void => {
+      if (event.key !== GAME_STORAGE_KEY || event.newValue === null) {
+        return;
+      }
+      if (this.generatingState()) {
+        this.savedElsewhere = true;
+        return;
+      }
+      this.adoptSavedGame();
+    };
+
     const win = this.document.defaultView;
     this.document.addEventListener('visibilitychange', onVisibilityChange);
     win?.addEventListener('pagehide', onPageHide);
+    win?.addEventListener('storage', onStorage);
 
     this.destroyRef.onDestroy(() => {
       this.destroyed = true;
       this.pauseTimer();
       this.document.removeEventListener('visibilitychange', onVisibilityChange);
       win?.removeEventListener('pagehide', onPageHide);
+      win?.removeEventListener('storage', onStorage);
     });
   }
 
@@ -185,7 +205,9 @@ export class GameStore {
   async newGame(difficulty: Difficulty): Promise<void> {
     this.pauseTimer();
     const requestId = ++this.generationRequestId;
+    this.requestedState.set(difficulty);
     this.generatingState.set(true);
+    this.savedElsewhere = false;
     this.generationFailedState.set(false);
 
     const run = async (): Promise<void> => {
@@ -209,6 +231,9 @@ export class GameStore {
         }
         this.generationFailedState.set(true);
         this.generatingState.set(false);
+        if (this.savedElsewhere) {
+          this.adoptSavedGame();
+        }
         this.syncTimer();
       }
     };
@@ -329,6 +354,24 @@ export class GameStore {
     }
   }
 
+  /** Replaces the game with the saved one, keeping the selection when it is the same puzzle. */
+  private adoptSavedGame(): void {
+    const saved = loadGame();
+    if (saved === null) {
+      return;
+    }
+    const givens = this.gameState()?.puzzle.givens;
+    const samePuzzle = saved.puzzle.givens.every((value, cell) => value === givens?.[cell]);
+    this.resetTimerState();
+    this.gameState.set(saved);
+    if (!samePuzzle) {
+      this.selectedState.set(null);
+      this.notesModeState.set(false);
+      this.generationFailedState.set(false);
+    }
+    this.syncTimer();
+  }
+
   private commitMove(next: GameState): void {
     this.gameState.set(next);
     this.syncTimer();
@@ -385,7 +428,7 @@ export class GameStore {
       return;
     }
     const now = performance.now();
-    const deltaMs = Math.max(0, now - this.lastSampleMs);
+    const deltaMs = Math.min(MAX_SAMPLE_MS, Math.max(0, now - this.lastSampleMs));
     this.lastSampleMs = now;
 
     const current = this.gameState();
