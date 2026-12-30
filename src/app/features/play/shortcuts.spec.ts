@@ -72,6 +72,24 @@ describe('commandFor', () => {
     });
   });
 
+  it('reads the numpad as navigation keys when NumLock is off', () => {
+    const numpad: [string, string][] = [
+      ['PageUp', 'Numpad9'],
+      ['PageDown', 'Numpad3'],
+      ['Clear', 'Numpad5'],
+      ['Insert', 'Numpad0'],
+    ];
+    for (const [key, code] of numpad) expect(commandFor(keyEvent({ key, code }))).toBeNull();
+    expect(commandFor(keyEvent({ key: 'ArrowUp', code: 'Numpad8' }))).toEqual({
+      type: 'move',
+      direction: 'up',
+    });
+    expect(commandFor(keyEvent({ key: 'Home', code: 'Numpad7' }))).toEqual({
+      type: 'move',
+      direction: 'rowStart',
+    });
+  });
+
   it('maps erase, notes, hint, undo, and redo shortcuts', () => {
     expect(commandFor(keyEvent({ key: '0', code: 'Digit0' }))).toEqual({ type: 'erase' });
     expect(commandFor(keyEvent({ key: '0', code: 'Numpad0' }))).toEqual({ type: 'erase' });

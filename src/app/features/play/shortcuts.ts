@@ -29,7 +29,8 @@ export type ShortcutKeyEvent = Pick<
   'key' | 'code' | 'ctrlKey' | 'metaKey' | 'altKey' | 'shiftKey'
 >;
 
-const CODE_DIGIT_RE = /^(?:Digit|Numpad)([1-9])$/;
+const ROW_DIGIT_RE = /^Digit([1-9])$/;
+const NUMPAD_DIGIT_RE = /^Numpad([1-9])$/;
 const KEY_DIGIT_RE = /^[1-9]$/;
 
 const ARROW_DIRECTIONS: Readonly<Record<string, MoveDirection>> = {
@@ -40,7 +41,10 @@ const ARROW_DIRECTIONS: Readonly<Record<string, MoveDirection>> = {
 };
 
 function parseDigit(event: ShortcutKeyEvent): Digit | null {
-  const fromCode = CODE_DIGIT_RE.exec(event.code);
+  // `code` finds the digit when Shift or the layout changes `key`. On the numpad it only counts with
+  // Shift: otherwise a `key` that isn't a digit means NumLock is off and the key is PageDown etc.
+  const fromCode =
+    ROW_DIGIT_RE.exec(event.code) ?? (event.shiftKey ? NUMPAD_DIGIT_RE.exec(event.code) : null);
   if (fromCode) return Number(fromCode[1]) as Digit;
   if (KEY_DIGIT_RE.test(event.key)) return Number(event.key) as Digit;
   return null;
@@ -90,7 +94,7 @@ export function commandFor(event: ShortcutKeyEvent, isRepeat = false): ShortcutC
   if (
     key === 'Backspace' ||
     key === 'Delete' ||
-    (!shiftKey && (key === '0' || code === 'Digit0' || code === 'Numpad0'))
+    (!shiftKey && (key === '0' || code === 'Digit0'))
   ) {
     return { type: 'erase' };
   }
