@@ -35,33 +35,35 @@ Every `mise` task that needs dependencies runs `install` automatically.
 
 ## Tasks
 
-| Task | Description |
-| --- | --- |
-| `mise run install` | Install dependencies from the lockfile (`bun install --frozen-lockfile`) |
-| `mise run dev` | Start the local dev server |
-| `mise run format` | Format source and config files with Prettier |
-| `mise run format:check` | Check formatting with Prettier |
-| `mise run lint` | Run ESLint and Angular template checks |
-| `mise run test` | Run unit tests once with Vitest (`CI=1 bun run test`) |
-| `mise run build` | Build and prerender the app with `404.html` |
-| `mise run check` | Run `format:check`, `lint`, `test`, and `build` in order |
+| Task                    | Description                                                              |
+| ----------------------- | ------------------------------------------------------------------------ |
+| `mise run install`      | Install dependencies from the lockfile (`bun install --frozen-lockfile`) |
+| `mise run dev`          | Start the local dev server                                               |
+| `mise run format`       | Format source and config files with Prettier                             |
+| `mise run format:check` | Check formatting with Prettier                                           |
+| `mise run lint`         | Run ESLint and Angular template checks                                   |
+| `mise run test`         | Run unit tests once with Vitest (`CI=1 bun run test`)                    |
+| `mise run build`        | Build and prerender the app with `404.html`                              |
+| `mise run check`        | Run `format:check`, `lint`, `test`, and `build` in order                 |
 
 CI (`.github/workflows/ci.yml`) runs `mise run check`.
 
 ## Keyboard controls
 
-| Key | Action |
-| --- | --- |
-| `ArrowUp` / `ArrowDown` / `ArrowLeft` / `ArrowRight` | Move selection (clamps at grid edges) |
-| `Home` / `End` | Jump to start / end of the current row |
-| `Ctrl+Home` / `Ctrl+End` | Jump to first / last cell |
-| `1`–`9` (number row or numpad) | Enter digit (or toggle note in notes mode) |
-| `Shift+1`–`9` | Enter in the opposite of the current notes mode |
-| `Backspace` / `Delete` / `0` | Erase cell |
-| `N` | Toggle notes mode |
-| `H` | Reveal a hint |
-| `Ctrl+Z` / `Cmd+Z` | Undo |
-| `Ctrl+Shift+Z` / `Cmd+Shift+Z` / `Ctrl+Y` | Redo |
+| Key                                                  | Action                                          |
+| ---------------------------------------------------- | ----------------------------------------------- |
+| `ArrowUp` / `ArrowDown` / `ArrowLeft` / `ArrowRight` | Move selection (clamps at grid edges)           |
+| `Home` / `End`                                       | Jump to start / end of the current row          |
+| `Ctrl+Home` / `Ctrl+End`                             | Jump to first / last cell                       |
+| `1`–`9` (number row or numpad)                       | Enter digit (or toggle note in notes mode)      |
+| `Shift+1`–`9`                                        | Enter in the opposite of the current notes mode |
+| `Backspace` / `Delete` / `0`                         | Erase cell                                      |
+| `N`                                                  | Toggle notes mode                               |
+| `H`                                                  | Reveal a hint                                   |
+| `Ctrl+Z` / `Cmd+Z`                                   | Undo                                            |
+| `Ctrl+Shift+Z` / `Cmd+Shift+Z` / `Ctrl+Y`            | Redo                                            |
+
+`N` and `H` need the focus on the board or the keypad.
 
 ## Architecture
 

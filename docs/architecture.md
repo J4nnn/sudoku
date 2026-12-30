@@ -57,13 +57,15 @@ isFull(state: GameState): boolean;
 // Versioned JSON, validated on read. Bad data and blocked storage read as null, never throw.
 
 // puzzle-generator.ts
-class PuzzleGenerator { generate(difficulty: Difficulty): Promise<Puzzle>; }
+class PuzzleGenerator {
+  generate(difficulty: Difficulty): Promise<Puzzle>;
+}
 
 // settings.store.ts
 class SettingsStore {
-  readonly highlightErrors: Signal<boolean>;   // default true
-  readonly showTimer: Signal<boolean>;         // default true
-  readonly autoRemoveNotes: Signal<boolean>;   // default true
+  readonly highlightErrors: Signal<boolean>; // default true
+  readonly showTimer: Signal<boolean>; // default true
+  readonly autoRemoveNotes: Signal<boolean>; // default true
   update(patch: Partial<Settings>): void;
 }
 
@@ -73,16 +75,18 @@ class GameStore {
   readonly game: Signal<GameState | null>;
   readonly selected: Signal<number | null>;
   readonly notesMode: Signal<boolean>;
-  readonly wrong: Signal<ReadonlySet<number>>;           // empty when highlightErrors is off
-  readonly remaining: Signal<Readonly<Record<Digit, number>>>;   // 9 minus how many are placed
+  readonly wrong: Signal<ReadonlySet<number>>; // empty when highlightErrors is off
+  readonly remaining: Signal<Readonly<Record<Digit, number>>>; // 9 minus how many are placed
   readonly fullButWrong: Signal<boolean>;
   readonly canUndo: Signal<boolean>;
   readonly canRedo: Signal<boolean>;
-  start(): Promise<void>;                    // browser only: restore the saved game or make an easy one
+  readonly generationFailed: Signal<boolean>; // an earlier game may still be in play
+  readonly requested: Signal<Difficulty>; // the level to retry
+  start(): Promise<void>; // browser only: restore the saved game or make an easy one
   newGame(difficulty: Difficulty): Promise<void>;
   select(cell: number | null): void;
   toggleNotesMode(): void;
-  enter(digit: Digit, asNote?: boolean): void;   // asNote defaults to notesMode
+  enter(digit: Digit, asNote?: boolean): void; // asNote defaults to notesMode
   erase(): void;
   undo(): void;
   redo(): void;
@@ -128,6 +132,10 @@ newGame: Difficulty; dismiss
 - **Winning** means all 81 cells match the solution. A won game can't be edited, undone or
   redone, and the timer stops.
 - **Timer** runs only while the game is in play and the page is visible.
+- **Two tabs** share one saved game. A tab takes over what the other one saves, so neither
+  overwrites the other's moves.
+- **N and H** only work with the focus on the board or the keypad (WCAG 2.1.4). The other keys
+  work anywhere on the page, except in form fields and behind dialogs.
 - **Difficulty** is about technique, not only the number of clues. Easy needs only singles and
   has plenty of clues; medium has fewer clues; hard can't be solved with singles alone.
 - **Language** lives in the URL, as on j4nn.dev. The choice is saved, and `/` opens the saved
