@@ -15,7 +15,7 @@
       "continue": true
     },
     {
-      "src": "/(?:(?:main|chunk|styles|worker)-[A-Z0-9]+\\.(?:js|css)|media/.*)",
+      "src": "/(?:(?:main|chunk|styles|worker)-[\\w-]+\\.(?:js|css)|media/.*)",
       "headers": { "Cache-Control": "public, max-age=31536000, immutable" },
       "continue": true
     },
