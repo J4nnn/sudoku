@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, afterNextRender, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { TUI_DARK_MODE, TuiDialog, TuiTitle } from '@taiga-ui/core';
 import { TuiHeader } from '@taiga-ui/layout';
@@ -39,8 +39,8 @@ export class Settings {
   protected readonly t = this.i18n.localize(PLAY_TRANSLATIONS);
 
   constructor() {
-    // The not-found page has no game to load them.
-    this.store.load();
+    // The not-found page has no game to load them. After the first render, so hydration matches.
+    afterNextRender(() => this.store.load());
   }
 
   protected switchLang(lang: AppLang): void {

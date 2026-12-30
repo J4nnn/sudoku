@@ -33,6 +33,7 @@
     "@ng-web-apis/universal": "5.5.0",
     "@taiga-ui/cdk": "5.38.0",
     "@taiga-ui/core": "5.38.0",
+    "@taiga-ui/i18n": "5.38.0",
     "@taiga-ui/icons": "5.38.0",
     "@taiga-ui/kit": "5.38.0",
     "@taiga-ui/layout": "5.38.0",
