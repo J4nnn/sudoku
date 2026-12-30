@@ -1,0 +1,119 @@
+<div class="settings">
+  <div class="choices">
+    <fieldset class="choice">
+      <legend class="choice__legend">{{ t().settings.themeLabel }}</legend>
+      <tui-segmented class="choice__segmented" size="m" [activeItemIndex]="dark() ? 1 : 0">
+        <label class="choice__option">
+          <input
+            type="radio"
+            [name]="themeGroupName"
+            [value]="false"
+            [ngModel]="dark()"
+            (ngModelChange)="onDarkChange($event)"
+          />
+          <span class="choice__content">
+            <tui-icon icon="@tui.sun" aria-hidden="true" />
+            <span>{{ t().settings.light }}</span>
+          </span>
+        </label>
+        <label class="choice__option">
+          <input
+            type="radio"
+            [name]="themeGroupName"
+            [value]="true"
+            [ngModel]="dark()"
+            (ngModelChange)="onDarkChange($event)"
+          />
+          <span class="choice__content">
+            <tui-icon icon="@tui.moon" aria-hidden="true" />
+            <span>{{ t().settings.dark }}</span>
+          </span>
+        </label>
+      </tui-segmented>
+    </fieldset>
+
+    <fieldset class="choice">
+      <legend class="choice__legend">{{ t().settings.languageLabel }}</legend>
+      <tui-segmented class="choice__segmented" size="m" [activeItemIndex]="lang() === 'es' ? 1 : 0">
+        <label class="choice__option">
+          <input
+            type="radio"
+            [name]="langGroupName"
+            value="en"
+            [ngModel]="lang()"
+            (ngModelChange)="onLangChange($event)"
+          />
+          <span>{{ t().settings.english }}</span>
+        </label>
+        <label class="choice__option">
+          <input
+            type="radio"
+            [name]="langGroupName"
+            value="es"
+            [ngModel]="lang()"
+            (ngModelChange)="onLangChange($event)"
+          />
+          <span>{{ t().settings.spanish }}</span>
+        </label>
+      </tui-segmented>
+    </fieldset>
+  </div>
+
+  <div class="toggles">
+    <label tuiCell="m" class="toggle-row">
+      <span tuiTitle>
+        {{ t().settings.highlightErrors }}
+        <span tuiSubtitle>{{ t().settings.highlightErrorsDesc }}</span>
+      </span>
+      <input
+        tuiSwitch
+        type="checkbox"
+        [ngModel]="settings().highlightErrors"
+        (ngModelChange)="onSettingChange('highlightErrors', $event)"
+      />
+    </label>
+
+    <label tuiCell="m" class="toggle-row">
+      <span tuiTitle>
+        {{ t().settings.showTimer }}
+        <span tuiSubtitle>{{ t().settings.showTimerDesc }}</span>
+      </span>
+      <input
+        tuiSwitch
+        type="checkbox"
+        [ngModel]="settings().showTimer"
+        (ngModelChange)="onSettingChange('showTimer', $event)"
+      />
+    </label>
+
+    <label tuiCell="m" class="toggle-row">
+      <span tuiTitle>
+        {{ t().settings.autoRemoveNotes }}
+        <span tuiSubtitle>{{ t().settings.autoRemoveNotesDesc }}</span>
+      </span>
+      <input
+        tuiSwitch
+        type="checkbox"
+        [ngModel]="settings().autoRemoveNotes"
+        (ngModelChange)="onSettingChange('autoRemoveNotes', $event)"
+      />
+    </label>
+  </div>
+
+  <section class="shortcuts" [attr.aria-labelledby]="shortcutsHeadingId">
+    <h3 class="shortcuts__title" [id]="shortcutsHeadingId">
+      <tui-icon icon="@tui.keyboard" aria-hidden="true" />
+      <span>{{ t().settings.shortcutsTitle }}</span>
+    </h3>
+    <dl class="shortcuts__list">
+      @for (item of t().settings.shortcuts; track item.keys) {
+        <div class="shortcuts__row">
+          <dt class="shortcuts__keys">
+            <kbd class="kbd">{{ item.keys }}</kbd>
+          </dt>
+          <dd class="shortcuts__action">{{ item.action }}</dd>
+        </div>
+      }
+    </dl>
+  </section>
+</div>

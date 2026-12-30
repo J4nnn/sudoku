@@ -1,0 +1,52 @@
+<div class="win">
+  <div class="win__header">
+    <span class="win__badge" aria-hidden="true">
+      <tui-icon icon="@tui.trophy" />
+    </span>
+    <h2 class="win__title">{{ t().win.title }}</h2>
+    <p class="win__subtitle">{{ t().win.subtitle }}</p>
+  </div>
+
+  <dl class="stats">
+    <div class="stat">
+      <dt class="stat__label">{{ t().win.difficultyLabel }}</dt>
+      <dd class="stat__value">{{ difficultyLabel() }}</dd>
+    </div>
+    <div class="stat">
+      <dt class="stat__label">{{ t().win.timeLabel }}</dt>
+      <dd class="stat__value" [attr.aria-label]="spokenTime()">{{ formattedTime() }}</dd>
+    </div>
+    <div class="stat">
+      <dt class="stat__label">{{ t().win.hintsLabel }}</dt>
+      <dd class="stat__value">{{ hintsUsed() }}</dd>
+    </div>
+  </dl>
+
+  <div class="actions">
+    <p class="actions__heading">{{ t().win.playAgain }}</p>
+    <div class="actions__difficulties">
+      @for (level of difficulties; track level) {
+        <button
+          tuiButton
+          type="button"
+          size="m"
+          class="actions__level"
+          [appearance]="level === difficulty() ? 'primary' : 'secondary'"
+          (click)="newGame.emit(level)"
+        >
+          {{ t().difficulties[level] }}
+        </button>
+      }
+    </div>
+    <button
+      tuiButton
+      type="button"
+      appearance="flat"
+      size="m"
+      class="actions__dismiss"
+      (click)="dismiss.emit()"
+    >
+      {{ t().win.dismiss }}
+    </button>
+  </div>
+</div>
