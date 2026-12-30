@@ -1,0 +1,47 @@
+[tools]
+bun = "1.5.0"
+node = "26.15.1"
+
+[tasks.install]
+description = "Install dependencies from the lockfile"
+run = "bun install --frozen-lockfile"
+
+[tasks.dev]
+description = "Start the local dev server"
+depends = ["install"]
+run = "bun run start"
+
+[tasks.format]
+description = "Format source and config files with Prettier"
+depends = ["install"]
+run = "bun run format"
+
+[tasks."format:check"]
+description = "Check formatting with Prettier"
+depends = ["install"]
+run = "bun run format:check"
+
+[tasks.lint]
+description = "Run ESLint and Angular template checks"
+depends = ["install"]
+run = "bun run lint"
+
+[tasks.test]
+description = "Run unit tests once with Vitest"
+depends = ["install"]
+run = "CI=1 bun run test"
+
+[tasks.build]
+description = "Build and prerender the app with 404.html"
+depends = ["install"]
+run = "bun run build"
+
+[tasks.check]
+description = "Run format:check, lint, test, and build in order"
+depends = ["install"]
+run = [
+  "bun run format:check",
+  "bun run lint",
+  "CI=1 bun run test",
+  "bun run build",
+]
