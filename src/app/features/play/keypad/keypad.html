@@ -1,0 +1,93 @@
+<div class="keypad" role="region" [attr.aria-label]="t().keypad.regionLabel">
+  <div class="tools" role="group" [attr.aria-label]="t().keypad.toolsLabel">
+    <button
+      tuiButton
+      type="button"
+      appearance="secondary"
+      size="s"
+      class="tool"
+      [disabled]="disabled() || !canUndo()"
+      (click)="undo.emit()"
+    >
+      <tui-icon class="tool__icon" icon="@tui.undo-2" aria-hidden="true" />
+      <span class="tool__label">{{ t().keypad.undo }}</span>
+    </button>
+
+    <button
+      tuiButton
+      type="button"
+      appearance="secondary"
+      size="s"
+      class="tool"
+      [disabled]="disabled() || !canRedo()"
+      (click)="redo.emit()"
+    >
+      <tui-icon class="tool__icon" icon="@tui.redo-2" aria-hidden="true" />
+      <span class="tool__label">{{ t().keypad.redo }}</span>
+    </button>
+
+    <button
+      tuiButton
+      type="button"
+      appearance="secondary"
+      size="s"
+      class="tool"
+      [disabled]="disabled()"
+      (click)="erase.emit()"
+    >
+      <tui-icon class="tool__icon" icon="@tui.eraser" aria-hidden="true" />
+      <span class="tool__label">{{ t().keypad.erase }}</span>
+    </button>
+
+    <button
+      tuiButton
+      type="button"
+      size="s"
+      class="tool tool--notes"
+      [appearance]="notesMode() ? 'primary' : 'secondary'"
+      [class.tool--active]="notesMode()"
+      [attr.aria-pressed]="notesMode()"
+      [disabled]="disabled()"
+      (click)="notesToggle.emit()"
+    >
+      <tui-icon class="tool__icon" icon="@tui.pencil" aria-hidden="true" />
+      <span class="tool__label">{{ t().keypad.notes }}</span>
+      @if (notesMode()) {
+        <span class="tool__badge" aria-hidden="true">{{ t().keypad.notesOnBadge }}</span>
+      }
+    </button>
+
+    <button
+      tuiButton
+      type="button"
+      appearance="secondary"
+      size="s"
+      class="tool"
+      [disabled]="disabled()"
+      (click)="hint.emit()"
+    >
+      <tui-icon class="tool__icon" icon="@tui.lightbulb" aria-hidden="true" />
+      <span class="tool__label">{{ t().keypad.hint }}</span>
+    </button>
+  </div>
+
+  <div class="digits" role="group" [attr.aria-label]="t().keypad.digitsLabel">
+    @for (item of digitItems(); track item.digit) {
+      <button
+        tuiButton
+        type="button"
+        appearance="secondary"
+        size="m"
+        class="digit"
+        [class.digit--done]="item.done"
+        [class.digit--second-row-start]="item.digit === 6"
+        [disabled]="disabled() || item.done"
+        [attr.aria-label]="item.ariaLabel"
+        (click)="onDigit(item.digit)"
+      >
+        <span class="digit__value" aria-hidden="true">{{ item.digit }}</span>
+        <span class="digit__left" aria-hidden="true">{{ item.left }}</span>
+      </button>
+    }
+  </div>
+</div>
