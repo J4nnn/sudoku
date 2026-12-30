@@ -4,13 +4,8 @@ import { TuiCell, TuiIcon, TuiTitle } from '@taiga-ui/core';
 import { TuiSegmented, TuiSwitch } from '@taiga-ui/kit';
 import { I18nService } from '../../../core/i18n.service';
 import { AppLang } from '../../../core/translations';
+import { Settings } from '../../../state/settings.store';
 import { PLAY_TRANSLATIONS } from '../play.i18n';
-
-export interface Settings {
-  readonly highlightErrors: boolean;
-  readonly showTimer: boolean;
-  readonly autoRemoveNotes: boolean;
-}
 
 type SettingKey = keyof Settings;
 

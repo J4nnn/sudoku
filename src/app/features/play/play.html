@@ -1,0 +1,106 @@
+<section class="play" aria-labelledby="play-title">
+  <header class="head">
+    <h1 class="section__title title" id="play-title">{{ t().page.title }}</h1>
+
+    <div class="status">
+      <p class="status__game">
+        @if (store.game(); as game) {
+          <span class="status__level">{{ t().difficulties[game.puzzle.difficulty] }}</span>
+          @if (settings.showTimer()) {
+            <span class="status__time" role="timer" [attr.aria-label]="spokenTime()">
+              {{ time() }}
+            </span>
+          }
+        } @else if (waiting()) {
+          <span class="status__level">{{ t().page.loading }}</span>
+        }
+      </p>
+
+      <button
+        appearance="primary"
+        iconStart="@tui.plus"
+        size="s"
+        tuiButton
+        tuiDropdownAlign="end"
+        tuiDropdownRole="menu"
+        type="button"
+        [disabled]="waiting()"
+        [tuiDropdown]="levels"
+        [(tuiDropdownOpen)]="menuOpen"
+      >
+        {{ t().page.newGame }}
+      </button>
+      <ng-template #levels>
+        <tui-data-list>
+          @for (level of difficulties; track level) {
+            <button role="menuitem" tuiOption type="button" (click)="requestGame(level)">
+              {{ t().difficulties[level] }}
+            </button>
+          }
+        </tui-data-list>
+      </ng-template>
+    </div>
+  </header>
+
+  <app-board
+    class="board"
+    [disabled]="!store.game() || waiting()"
+    [givens]="store.game()?.puzzle?.givens ?? emptyGrid"
+    [notes]="store.game()?.notes ?? emptyNotes"
+    [selected]="store.selected()"
+    [values]="store.game()?.values ?? emptyGrid"
+    [wrong]="store.wrong()"
+    (cellSelect)="store.select($event)"
+  />
+
+  <div class="messages" role="status">
+    @if (store.generationFailed()) {
+      <div appearance="negative" size="s" tuiNotification>
+        <div tuiTitle>
+          {{ t().page.generationFailed }}
+          <div>
+            <button size="s" tuiButton type="button" (click)="retry()">
+              {{ t().page.retry }}
+            </button>
+          </div>
+        </div>
+      </div>
+    }
+    @if (store.fullButWrong()) {
+      <div appearance="warning" size="s" tuiNotification>{{ t().page.fullButWrong }}</div>
+    }
+    @if (store.phase() === 'won') {
+      <div appearance="positive" size="s" tuiNotification>{{ t().win.title }}</div>
+    }
+  </div>
+
+  <app-keypad
+    class="keypad"
+    [canRedo]="store.canRedo()"
+    [canUndo]="store.canUndo()"
+    [disabled]="!playing()"
+    [notesMode]="store.notesMode()"
+    [remaining]="store.remaining()"
+    (digit)="enter($event)"
+    (erase)="erase()"
+    (hint)="hint()"
+    (notesToggle)="toggleNotes()"
+    (redo)="redo()"
+    (undo)="undo()"
+  />
+
+  <p class="visually-hidden" aria-live="polite">{{ announcement() }}</p>
+</section>
+
+<ng-template let-id="id" [tuiDialogOptions]="{ size: 's' }" [(tuiDialog)]="winOpen">
+  @if (store.game(); as game) {
+    <app-win-dialog
+      [difficulty]="game.puzzle.difficulty"
+      [elapsedSeconds]="game.elapsedSeconds"
+      [hintsUsed]="game.hintsUsed"
+      [titleId]="id"
+      (dismiss)="winOpen.set(false)"
+      (newGame)="newGameFromWin($event)"
+    />
+  }
+</ng-template>

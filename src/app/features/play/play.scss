@@ -1,0 +1,92 @@
+:host {
+  display: block;
+}
+
+// Phones: status, board, messages, keypad. From 52rem (the keypad's own breakpoint) the
+// board takes the left column and everything else stacks beside it.
+.play {
+  display: grid;
+  gap: 0.75rem;
+  padding-block: 0.75rem 1.5rem;
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  inline-size: 100%;
+  max-inline-size: 34rem;
+  margin-inline: auto;
+}
+
+.status__game {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  margin: 0;
+  min-inline-size: 0;
+}
+
+.status__level {
+  font: var(--tui-typography-body-m);
+  font-weight: 600;
+  color: var(--tui-text-primary);
+}
+
+.status__time {
+  font: var(--tui-typography-body-m);
+  font-variant-numeric: tabular-nums;
+  color: var(--tui-text-secondary);
+}
+
+.messages {
+  inline-size: 100%;
+  max-inline-size: 34rem;
+  margin-inline: auto;
+
+  &:empty {
+    display: none;
+  }
+}
+
+// The header already names the page; on phones the board needs the room.
+@media (width < 52rem) {
+  .title {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+@media (width >= 52rem) {
+  .play {
+    grid-template:
+      'board head' auto
+      'board messages' auto
+      'board keypad' 1fr / minmax(0, 34rem) 17.5rem;
+    justify-content: center;
+    gap: 1rem 3rem;
+    padding-block: 2.5rem;
+  }
+
+  .head {
+    grid-area: head;
+  }
+
+  .board {
+    grid-area: board;
+  }
+
+  .messages {
+    grid-area: messages;
+  }
+
+  .keypad {
+    grid-area: keypad;
+  }
+}

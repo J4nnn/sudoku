@@ -19,6 +19,8 @@ export class WinDialog {
   readonly difficulty = input.required<Difficulty>();
   readonly elapsedSeconds = input.required<number>();
   readonly hintsUsed = input.required<number>();
+  /** Lets the dialog around it be labelled by the title. */
+  readonly titleId = input<string>();
 
   readonly newGame = output<Difficulty>();
   readonly dismiss = output<void>();

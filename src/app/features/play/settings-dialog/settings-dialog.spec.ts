@@ -3,7 +3,8 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { provideTaiga } from '@taiga-ui/core';
 import { AppLang } from '../../../core/translations';
-import { Settings, SettingsDialog } from './settings-dialog';
+import { Settings } from '../../../state/settings.store';
+import { SettingsDialog } from './settings-dialog';
 
 @Component({
   imports: [SettingsDialog],

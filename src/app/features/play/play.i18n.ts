@@ -37,6 +37,8 @@ export interface PlayTranslations {
     readonly wrongDigit: (digit: Digit, row: number, col: number) => string;
     readonly erased: (row: number, col: number) => string;
     readonly hintRevealed: (digit: Digit, row: number, col: number) => string;
+    readonly noteAdded: (digit: Digit) => string;
+    readonly noteRemoved: (digit: Digit) => string;
     readonly undone: string;
     readonly redone: string;
     readonly notesOn: string;
@@ -123,11 +125,13 @@ export const PLAY_TRANSLATIONS: Record<AppLang, PlayTranslations> = {
       wrongDigit: (digit, row, col) => `${digit} at row ${row}, column ${col} is wrong`,
       erased: (row, col) => `Cleared row ${row}, column ${col}`,
       hintRevealed: (digit, row, col) => `Hint: placed ${digit} at row ${row}, column ${col}`,
+      noteAdded: (digit) => `Note ${digit} added`,
+      noteRemoved: (digit) => `Note ${digit} removed`,
       undone: 'Undone',
       redone: 'Redone',
       notesOn: 'Notes mode on',
       notesOff: 'Notes mode off',
-      newGameReady: (difficulty) => `New ${EN_DIFFICULTIES[difficulty]} puzzle ready`,
+      newGameReady: (difficulty) => `New ${EN_DIFFICULTIES[difficulty].toLowerCase()} puzzle ready`,
       solved: 'Puzzle solved!',
     },
     board: {
@@ -213,11 +217,14 @@ export const PLAY_TRANSLATIONS: Record<AppLang, PlayTranslations> = {
       wrongDigit: (digit, row, col) => `${digit} en fila ${row}, columna ${col} es incorrecto`,
       erased: (row, col) => `Celda vacía en fila ${row}, columna ${col}`,
       hintRevealed: (digit, row, col) => `Pista: ${digit} en fila ${row}, columna ${col}`,
+      noteAdded: (digit) => `Nota ${digit} agregada`,
+      noteRemoved: (digit) => `Nota ${digit} quitada`,
       undone: 'Acción deshecha',
       redone: 'Acción rehecha',
       notesOn: 'Modo notas activado',
       notesOff: 'Modo notas desactivado',
-      newGameReady: (difficulty) => `Nuevo tablero ${ES_DIFFICULTIES[difficulty]} listo`,
+      newGameReady: (difficulty) =>
+        `Tablero nuevo listo, nivel ${ES_DIFFICULTIES[difficulty].toLowerCase()}`,
       solved: '¡Tablero resuelto!',
     },
     board: {

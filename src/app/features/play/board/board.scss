@@ -9,8 +9,8 @@
   display: grid;
   grid-template-columns: repeat(9, minmax(0, 1fr));
   grid-template-rows: repeat(9, minmax(0, 1fr));
-  inline-size: min(100%, 34rem, calc(100vh - 14rem));
-  inline-size: min(100%, 34rem, calc(100dvh - 14rem));
+  // Fits short windows, but never shrinks below a size that can be tapped.
+  inline-size: min(100%, 34rem, max(19rem, calc(100dvh - 14rem)));
   aspect-ratio: 1 / 1;
   margin-inline: auto;
   box-sizing: border-box;

@@ -33,7 +33,7 @@
                 "input": "public"
               },
               {
-                "glob": "{undo-2,redo-2,eraser,pencil,lightbulb,settings,timer,plus,trophy,sun,moon,languages,x,check,circle-alert,keyboard,refresh-cw,external-link}.svg",
+                "glob": "{undo-2,redo-2,eraser,pencil,lightbulb,settings,timer,plus,trophy,sun,moon,languages,x,check,circle-alert,circle-check,circle-x,info,keyboard,refresh-cw,external-link}.svg",
                 "input": "node_modules/@taiga-ui/icons/src",
                 "output": "assets/taiga-ui/icons"
               },

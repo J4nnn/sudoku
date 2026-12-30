@@ -3,7 +3,7 @@
     <span class="win__badge" aria-hidden="true">
       <tui-icon icon="@tui.trophy" />
     </span>
-    <h2 class="win__title">{{ t().win.title }}</h2>
+    <h2 class="win__title" [attr.id]="titleId() ?? null">{{ t().win.title }}</h2>
     <p class="win__subtitle">{{ t().win.subtitle }}</p>
   </div>
 

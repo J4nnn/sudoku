@@ -156,6 +156,7 @@ html {
 
 body {
   margin: 0;
+  background: var(--tui-background-base);
   // Jaini Purva ships a single weight: render it as designed instead of a faux bold.
   font-synthesis-weight: none;
 }
