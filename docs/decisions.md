@@ -1,0 +1,15 @@
+# Decisions
+
+- Same stack as the portfolio (Angular 22, Taiga UI 5, bun, prerendered) so both are maintained the same way.
+- Difficulty is graded by technique, not by clue count alone; easy needs only singles with at least 36 clues and 6 simultaneous openings, medium needs only singles with fewer clues or a bottleneck, and hard requires eliminations (locked candidates, pairs, triples, X-wing, swordfish) and never needs guessing (`game/grader.ts`, `game/generator.ts`).
+- Generation runs in a Web Worker, with a main-thread fallback where workers don't exist.
+- Errors are compared with the solution, since it is unique; a full but wrong board always says so, even with error highlighting off, without pointing at the cell.
+- Hints reveal a digit, count in the result, and undoing one doesn't give it back.
+- A won game is locked; the win dialog only opens at the moment of winning, not when a finished game is restored.
+- The timer pauses in hidden tabs; there is no pause button.
+- The first visit starts an easy game right away.
+- Theme setting is light or dark; until chosen it follows the system.
+- Language lives in the URL; `/` opens the saved language, `/es` is never redirected.
+- Settings belong to the shell, so they work on the 404 page and stay open while the language changes.
+- `vercel.json` lists routes explicitly so unknown URLs answer 404.
+- No Open Graph image yet.
