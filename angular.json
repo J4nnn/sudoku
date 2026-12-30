@@ -25,6 +25,7 @@
             "server": "src/main.server.ts",
             "outputMode": "static",
             "tsConfig": "tsconfig.app.json",
+            "webWorkerTsConfig": "tsconfig.worker.json",
             "inlineStyleLanguage": "scss",
             "assets": [
               {
