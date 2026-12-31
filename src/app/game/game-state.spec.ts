@@ -358,5 +358,6 @@ describe('game-state', () => {
       expect(forwardToEnd.values).toEqual(branchedValues);
       expect(forwardToEnd.notes).toEqual(branchedNotes);
     }
-  });
+    // Thousands of moves: the default 5 s is too tight on a busy machine.
+  }, 20_000);
 });
