@@ -20,7 +20,7 @@
       "continue": true
     },
     {
-      "src": "/(?:assets/taiga-ui/icons/.*|favicon\\.svg)",
+      "src": "/(?:assets/taiga-ui/icons/.*|favicon\\.svg|og-(?:en|es)\\.png)",
       "headers": { "Cache-Control": "public, max-age=86400, stale-while-revalidate=604800" },
       "continue": true
     },
