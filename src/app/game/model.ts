@@ -32,6 +32,8 @@ export interface Puzzle {
   readonly givens: Grid;
   /** The one and only solution of `givens`. */
   readonly solution: Grid;
+  /** Set on a daily puzzle: the day it belongs to, as YYYY-MM-DD. */
+  readonly day?: string;
 }
 
 /** What one cell holds. A cell with a value never has notes. */

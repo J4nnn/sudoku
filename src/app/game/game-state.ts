@@ -73,11 +73,7 @@ export function createGame(puzzle: Puzzle): GameState {
   const solution = [...puzzle.solution];
   const values = [...givens];
   return {
-    puzzle: {
-      difficulty: puzzle.difficulty,
-      givens,
-      solution,
-    },
+    puzzle: { ...puzzle, givens, solution },
     values,
     notes: Array.from({ length: CELL_COUNT }, () => NO_NOTES),
     undoStack: [],

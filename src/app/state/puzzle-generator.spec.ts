@@ -1,5 +1,6 @@
 import { PLATFORM_ID } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { dailyPuzzle } from '../game/daily';
 import { generatePuzzle } from '../game/generator';
 import { grade } from '../game/grader';
 import { Difficulty, Puzzle } from '../game/model';
@@ -97,6 +98,14 @@ describe('PuzzleGenerator', () => {
     expect(worker.terminated).toBe(false);
   });
 
+  it('asks the worker for the puzzle of a day', async () => {
+    const call = createService().generate('medium', '2027-01-01');
+    const [worker] = FakeWorker.created;
+    expect(worker.requests[0]).toMatchObject({ difficulty: 'medium', day: '2027-01-01' });
+    worker.answer(worker.requests[0]);
+    await call;
+  });
+
   it('ignores replies to calls it does not know', async () => {
     const service = createService();
     const call = service.generate('easy');
@@ -168,6 +177,12 @@ describe('PuzzleGenerator', () => {
       expect(grade((await call).givens)).toBe('medium');
     });
 
+    it('makes the puzzle of a day', async () => {
+      vi.stubGlobal('Worker', undefined);
+      const puzzle = await createService().generate('medium', '2027-01-01');
+      expect(puzzle).toEqual(dailyPuzzle('2027-01-01'));
+    });
+
     it('rejects instead of generating once destroyed', async () => {
       vi.stubGlobal('Worker', undefined);
       const call = createService().generate('easy');
@@ -204,11 +219,14 @@ describe('puzzle.worker', () => {
 
     dispatchEvent(new MessageEvent('message', { data: { id: 7, difficulty: 'hard' } }));
     dispatchEvent(new MessageEvent('message', { data: { id: 8, difficulty: 'impossible' } }));
+    const daily = { id: 9, difficulty: 'medium', day: '2027-01-01' };
+    dispatchEvent(new MessageEvent('message', { data: daily }));
     vi.unstubAllGlobals();
 
-    const [[made], [failed]] = postMessage.mock.calls;
+    const [[made], [failed], [ofDay]] = postMessage.mock.calls;
     expect(made.id).toBe(7);
     expect('puzzle' in made && grade(made.puzzle.givens)).toBe('hard');
     expect(failed).toEqual({ id: 8, error: expect.any(String) as string });
+    expect(ofDay).toEqual({ id: 9, puzzle: dailyPuzzle('2027-01-01') });
   });
 });
