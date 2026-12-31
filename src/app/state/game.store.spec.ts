@@ -5,7 +5,16 @@ import { CELL_COUNT, CellValue, Difficulty, Grid, Puzzle, hasNote } from '../gam
 import { GameStore } from './game.store';
 import { PuzzleGenerator } from './puzzle-generator';
 import { SettingsStore } from './settings.store';
-import { GAME_STORAGE_KEY, loadGame, saveGame, saveSettings } from './storage';
+import { StatsStore } from './stats.store';
+import {
+  EMPTY_STATS,
+  GAME_STORAGE_KEY,
+  loadGame,
+  loadStats,
+  saveGame,
+  saveSettings,
+  saveStats,
+} from './storage';
 
 const SOLUTION: Grid = [
   5, 3, 4, 6, 7, 8, 9, 1, 2, 6, 7, 2, 1, 9, 5, 3, 4, 8, 1, 9, 8, 3, 4, 2, 5, 6, 7, 8, 5, 9, 7, 6, 1,
@@ -39,6 +48,7 @@ interface DeferredPuzzle {
 
 class FakePuzzleGenerator {
   readonly calls: Difficulty[] = [];
+  readonly days: (string | undefined)[] = [];
   private readonly queue: (() => Promise<Puzzle>)[] = [];
 
   enqueueResolved(puzzle: Puzzle): void {
@@ -68,8 +78,9 @@ class FakePuzzleGenerator {
     return deferred;
   }
 
-  generate(difficulty: Difficulty): Promise<Puzzle> {
+  generate(difficulty: Difficulty, day?: string): Promise<Puzzle> {
     this.calls.push(difficulty);
+    this.days.push(day);
     const next = this.queue.shift();
     if (next) {
       return next();
@@ -369,7 +380,7 @@ describe('GameStore', () => {
     await store.newGame('easy');
     generator.enqueueRejected();
     await store.newGame('hard');
-    expect(store.requested()).toBe('hard');
+    expect(store.requested()).toEqual({ difficulty: 'hard', day: undefined });
     vi.advanceTimersByTime(3000);
     expect(store.game()?.elapsedSeconds).toBe(3);
   });
@@ -522,5 +533,62 @@ describe('GameStore', () => {
     expect(vi.getTimerCount()).toBe(1);
     TestBed.resetTestingModule();
     expect(vi.getTimerCount()).toBe(0);
+  });
+
+  describe('statistics', () => {
+    async function win(store: GameStore) {
+      store.select(2);
+      store.enter(4);
+      expect(store.phase()).toBe('won');
+      await Promise.resolve();
+    }
+
+    const oneMissing = (day?: string): Puzzle => ({ ...makePuzzle('medium', [2]), day });
+
+    it('counts a win once and tells when it beats the best time', async () => {
+      saveStats({
+        ...EMPTY_STATS,
+        levels: { ...EMPTY_STATS.levels, medium: { won: 1, bestSeconds: 90 } },
+      });
+      const { store, generator } = configure();
+      generator.enqueueResolved(oneMissing());
+      await store.start();
+      expect(store.newBest()).toBe(false);
+      await win(store);
+      expect(store.newBest()).toBe(true);
+      expect(loadStats()?.levels.medium).toEqual({ won: 2, bestSeconds: 0 });
+
+      generator.enqueueResolved(oneMissing());
+      await store.newGame('medium');
+      expect(store.newBest()).toBe(false);
+    });
+
+    it('does not count again a won game that it finds saved', async () => {
+      const { store, generator } = configure();
+      generator.enqueueResolved(oneMissing());
+      await store.start();
+      await win(store);
+
+      TestBed.resetTestingModule();
+      const second = configure();
+      await second.store.start();
+      expect(second.store.phase()).toBe('won');
+      expect(loadStats()?.levels.medium.won).toBe(1);
+      expect(TestBed.inject(StatsStore).stats().levels.medium.won).toBe(1);
+    });
+
+    it('asks for the daily puzzle of a day, and remembers it when that fails', async () => {
+      const { store, generator } = configure();
+      await store.start();
+      generator.enqueueRejected();
+      await store.newGame('medium', '2027-01-01');
+      expect(generator.days.at(-1)).toBe('2027-01-01');
+      expect(store.requested()).toEqual({ difficulty: 'medium', day: '2027-01-01' });
+
+      generator.enqueueResolved(oneMissing('2027-01-01'));
+      await store.newGame('medium', '2027-01-01');
+      await win(store);
+      expect(loadStats()?.daily).toEqual({ won: 1, streak: 1, lastDay: '2027-01-01' });
+    });
   });
 });

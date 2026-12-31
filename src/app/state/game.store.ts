@@ -25,9 +25,16 @@ import { findHintCell } from '../game/hint';
 import { CELL_COUNT, DIGITS, Difficulty, Digit, GameState, SIZE } from '../game/model';
 import { PuzzleGenerator } from './puzzle-generator';
 import { SettingsStore } from './settings.store';
+import { StatsStore } from './stats.store';
 import { GAME_STORAGE_KEY, loadGame, saveGame } from './storage';
 
 export type GamePhase = 'idle' | 'generating' | 'playing' | 'won' | 'failed';
+
+/** What was asked for: a random puzzle of a level, or the daily one of `day`. */
+export interface GameRequest {
+  readonly difficulty: Difficulty;
+  readonly day?: string;
+}
 
 const TIMER_TICK_MS = 1000;
 const TIMER_SAVE_INTERVAL_MS = 5000;
@@ -41,6 +48,7 @@ export class GameStore {
   private readonly document = inject(DOCUMENT);
   private readonly destroyRef = inject(DestroyRef);
   private readonly settings = inject(SettingsStore);
+  private readonly stats = inject(StatsStore);
   private readonly puzzleGenerator = inject(PuzzleGenerator);
 
   private readonly gameState = signal<GameState | null>(null);
@@ -48,7 +56,8 @@ export class GameStore {
   private readonly notesModeState = signal(false);
   private readonly generatingState = signal(false);
   private readonly generationFailedState = signal(false);
-  private readonly requestedState = signal<Difficulty>('easy');
+  private readonly requestedState = signal<GameRequest>({ difficulty: 'easy' });
+  private readonly newBestState = signal(false);
 
   private startPromise: Promise<void> | null = null;
   private generationRequestId = 0;
@@ -65,8 +74,10 @@ export class GameStore {
   readonly notesMode: Signal<boolean> = this.notesModeState.asReadonly();
   /** True when the latest puzzle generation failed, even if an earlier game remains active. */
   readonly generationFailed: Signal<boolean> = this.generationFailedState.asReadonly();
-  /** The difficulty last asked for, which is the one to retry when generation fails. */
-  readonly requested: Signal<Difficulty> = this.requestedState.asReadonly();
+  /** The game last asked for, which is the one to retry when generation fails. */
+  readonly requested: Signal<GameRequest> = this.requestedState.asReadonly();
+  /** True when the game was won here and beat the level's best time. */
+  readonly newBest: Signal<boolean> = this.newBestState.asReadonly();
 
   readonly phase: Signal<GamePhase> = computed(() => {
     if (this.generatingState()) {
@@ -181,6 +192,7 @@ export class GameStore {
     }
 
     this.settings.load();
+    this.stats.load();
     if (this.gameState() !== null || this.generatingState()) {
       this.startPromise = Promise.resolve();
       return this.startPromise;
@@ -202,22 +214,24 @@ export class GameStore {
     return this.startPromise;
   }
 
-  async newGame(difficulty: Difficulty): Promise<void> {
+  /** A random puzzle, or the daily one when `day` is given. */
+  async newGame(difficulty: Difficulty, day?: string): Promise<void> {
     this.pauseTimer();
     const requestId = ++this.generationRequestId;
-    this.requestedState.set(difficulty);
+    this.requestedState.set({ difficulty, day });
     this.generatingState.set(true);
     this.savedElsewhere = false;
     this.generationFailedState.set(false);
 
     const run = async (): Promise<void> => {
       try {
-        const puzzle = await this.puzzleGenerator.generate(difficulty);
+        const puzzle = await this.puzzleGenerator.generate(difficulty, day);
         if (requestId !== this.generationRequestId || this.destroyed) {
           return;
         }
         const nextGame = createGame(puzzle);
         this.resetTimerState();
+        this.newBestState.set(false);
         this.gameState.set(nextGame);
         this.selectedState.set(null);
         this.notesModeState.set(false);
@@ -363,6 +377,7 @@ export class GameStore {
     const givens = this.gameState()?.puzzle.givens;
     const samePuzzle = saved.puzzle.givens.every((value, cell) => value === givens?.[cell]);
     this.resetTimerState();
+    this.newBestState.set(false);
     this.gameState.set(saved);
     if (!samePuzzle) {
       this.selectedState.set(null);
@@ -373,6 +388,10 @@ export class GameStore {
   }
 
   private commitMove(next: GameState): void {
+    // Moves only happen while playing, so a won game here has just been won.
+    if (next.status === 'won') {
+      this.newBestState.set(this.stats.record(next));
+    }
     this.gameState.set(next);
     this.syncTimer();
     this.persistGame(next);
