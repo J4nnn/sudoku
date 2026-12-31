@@ -1,8 +1,25 @@
 <header>
   <tui-app-bar size="l">
-    <a tuiSlot="start" class="brand" [routerLink]="home()" [attr.aria-label]="t().header.home">
-      {{ name }}
+    <a
+      appearance="flat"
+      iconStart="@tui.arrow-left"
+      size="s"
+      tuiButton
+      tuiSlot="start"
+      class="portfolio"
+      [href]="portfolioUrl()"
+      [attr.aria-label]="t().header.portfolioLabel"
+      [title]="t().header.portfolioLabel"
+    >
+      {{ t().header.portfolio }}
     </a>
+
+    <!-- The bar stretches its title; the wrapper keeps the link no larger than its text. -->
+    <div>
+      <a class="brand" [routerLink]="home()" [attr.aria-label]="t().header.home">
+        {{ name }}
+      </a>
+    </div>
 
     <button
       appearance="flat"

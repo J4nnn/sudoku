@@ -16,6 +16,12 @@ tui-app-bar {
   backdrop-filter: none;
 }
 
+// The bar's title box overlaps the end of this link and would take its clicks.
+.portfolio {
+  position: relative;
+  z-index: 1;
+}
+
 .brand {
   font: var(--tui-typography-heading-h6);
   color: var(--tui-text-primary);

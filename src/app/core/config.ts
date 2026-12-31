@@ -1,3 +1,5 @@
+import { AppLang, LANG_PATH } from './translations';
+
 /**
  * Single source of truth for identity and URLs.
  * src/index.html hardcodes some of these for the prerendered shell (SEO tags,
@@ -9,6 +11,11 @@ export const SITE_CONFIG = {
   siteUrl: 'https://sudoku.j4nn.dev',
   portfolioUrl: 'https://www.j4nn.dev',
 } as const;
+
+/** The portfolio's page in the given language. */
+export function portfolioUrlFor(lang: AppLang): string {
+  return `${SITE_CONFIG.portfolioUrl}${LANG_PATH[lang]}`;
+}
 
 /**
  * Strips the hash/query and any trailing slashes from `path` and returns an absolute,

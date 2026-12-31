@@ -36,6 +36,19 @@ describe('Header', () => {
     expect(brand?.getAttribute('href')).toBe('/es');
   });
 
+  it('links back to the portfolio in the current language, in the same tab', async () => {
+    const { fixture, el } = await render('/');
+    const link = el.querySelector<HTMLAnchorElement>('a.portfolio');
+    expect(link?.textContent.trim()).toBe('Portfolio');
+    expect(link?.getAttribute('href')).toBe('https://www.j4nn.dev/');
+    expect(link?.hasAttribute('target')).toBe(false);
+
+    await TestBed.inject(Router).navigateByUrl('/es');
+    await fixture.whenStable();
+    expect(link?.textContent.trim()).toBe('Portafolio');
+    expect(link?.getAttribute('href')).toBe('https://www.j4nn.dev/es');
+  });
+
   it('opens the settings panel when clicking the settings button', async () => {
     const settingsPanel = TestBed.inject(SettingsPanel);
     settingsPanel.open.set(false);

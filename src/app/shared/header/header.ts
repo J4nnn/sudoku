@@ -3,14 +3,14 @@ import { RouterLink } from '@angular/router';
 import { TUI_DARK_MODE, TuiButton } from '@taiga-ui/core';
 import { TuiFlagPipe } from '@taiga-ui/kit';
 import { TuiAppBar } from '@taiga-ui/layout';
-import { SITE_CONFIG } from '../../core/config';
+import { SITE_CONFIG, portfolioUrlFor } from '../../core/config';
 import { I18nService } from '../../core/i18n.service';
 import { SettingsPanel } from '../../core/settings-panel';
 import { AppLang } from '../../core/translations';
 
 const LANG_FLAG: Record<AppLang, 'US' | 'CO'> = { en: 'US', es: 'CO' };
 
-/** Sticky top bar: brand home link, settings trigger, language and theme switches. */
+/** Sticky top bar: link back to the portfolio, brand home link, settings trigger, language and theme switches. */
 @Component({
   selector: 'app-header',
   imports: [RouterLink, TuiAppBar, TuiButton, TuiFlagPipe],
@@ -29,6 +29,7 @@ export class Header {
 
   protected readonly name = SITE_CONFIG.name;
   protected readonly home = this.i18n.homePath;
+  protected readonly portfolioUrl = computed(() => portfolioUrlFor(this.i18n.lang()));
   protected readonly otherLang = computed<AppLang>(() => (this.i18n.lang() === 'en' ? 'es' : 'en'));
   protected readonly otherLangFlag = computed(() => LANG_FLAG[this.otherLang()]);
   protected readonly otherLangPath = computed(() => this.i18n.pathFor(this.otherLang()));

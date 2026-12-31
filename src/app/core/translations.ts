@@ -15,6 +15,8 @@ export interface Translations {
   header: {
     skipToContent: string;
     home: string;
+    portfolio: string;
+    portfolioLabel: string;
     settings: string;
     langSwitch: string;
     toLight: string;
@@ -44,6 +46,8 @@ export const translations: Record<AppLang, Translations> = {
     header: {
       skipToContent: 'Skip to main content',
       home: 'Sudoku, home',
+      portfolio: 'Portfolio',
+      portfolioLabel: 'Back to Janer Vega’s portfolio',
       settings: 'Open settings',
       langSwitch: 'Jugar en español',
       toLight: 'Switch to light theme',
@@ -70,6 +74,8 @@ export const translations: Record<AppLang, Translations> = {
     header: {
       skipToContent: 'Ir al contenido principal',
       home: 'Sudoku, inicio',
+      portfolio: 'Portafolio',
+      portfolioLabel: 'Volver al portafolio de Janer Vega',
       settings: 'Abrir ajustes',
       langSwitch: 'Play in English',
       toLight: 'Cambiar a tema claro',
