@@ -28,6 +28,23 @@
   min-inline-size: 0;
 }
 
+.status__stats {
+  margin-inline-start: auto;
+}
+
+.solved {
+  display: inline-flex;
+  gap: 0.25rem;
+  align-items: center;
+  margin-inline-start: 1rem;
+  font: var(--tui-typography-body-s);
+  color: var(--tui-text-secondary);
+
+  tui-icon {
+    font-size: 1rem;
+  }
+}
+
 .status__level {
   font: var(--tui-typography-body-m);
   font-weight: 600;

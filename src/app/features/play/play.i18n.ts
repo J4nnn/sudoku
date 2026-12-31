@@ -19,6 +19,7 @@ export interface PlayTranslations {
   readonly page: {
     readonly title: string;
     readonly newGame: string;
+    readonly stats: string;
     readonly timerLabel: string;
     readonly loading: string;
     readonly generationFailed: string;
@@ -26,6 +27,22 @@ export interface PlayTranslations {
     readonly fullButWrong: string;
   };
   readonly difficulties: Readonly<Record<Difficulty, string>>;
+  readonly daily: {
+    readonly title: string;
+    /** Takes the level's place next to the timer. */
+    readonly badge: string;
+    readonly solved: string;
+    readonly days: (count: number) => string;
+  };
+  readonly stats: {
+    readonly level: string;
+    readonly won: string;
+    readonly best: string;
+    readonly noBest: string;
+    readonly bestHint: string;
+    readonly dailyWon: string;
+    readonly streak: string;
+  };
   readonly confirmAbandon: {
     readonly title: string;
     readonly text: string;
@@ -44,6 +61,7 @@ export interface PlayTranslations {
     readonly notesOn: string;
     readonly notesOff: string;
     readonly newGameReady: (difficulty: Difficulty) => string;
+    readonly dailyReady: string;
     readonly solved: string;
   };
   readonly board: {
@@ -82,6 +100,8 @@ export interface PlayTranslations {
   readonly win: {
     readonly title: string;
     readonly subtitle: string;
+    readonly dailySubtitle: (streak: number) => string;
+    readonly newBest: string;
     readonly difficultyLabel: string;
     readonly timeLabel: string;
     readonly hintsLabel: string;
@@ -102,11 +122,15 @@ const ES_DIFFICULTIES: Readonly<Record<Difficulty, string>> = {
   hard: 'Difícil',
 };
 
+const enDays = (count: number): string => `${count} ${count === 1 ? 'day' : 'days'}`;
+const esDays = (count: number): string => `${count} ${count === 1 ? 'día' : 'días'}`;
+
 export const PLAY_TRANSLATIONS: Record<AppLang, PlayTranslations> = {
   en: {
     page: {
       title: 'Sudoku',
       newGame: 'New game',
+      stats: 'Statistics',
       timerLabel: 'Elapsed time',
       loading: 'Generating puzzle…',
       generationFailed: 'Could not generate a puzzle.',
@@ -114,6 +138,21 @@ export const PLAY_TRANSLATIONS: Record<AppLang, PlayTranslations> = {
       fullButWrong: 'The board is full, but at least one digit is wrong.',
     },
     difficulties: EN_DIFFICULTIES,
+    daily: {
+      title: 'Daily puzzle',
+      badge: 'Daily',
+      solved: 'Solved',
+      days: enDays,
+    },
+    stats: {
+      level: 'Level',
+      won: 'Won',
+      best: 'Best time',
+      noBest: 'none yet',
+      bestHint: 'Only games without hints set a best time.',
+      dailyWon: 'Solved',
+      streak: 'Current streak',
+    },
     confirmAbandon: {
       title: 'Start a new game?',
       text: 'Your current progress will be lost.',
@@ -132,6 +171,7 @@ export const PLAY_TRANSLATIONS: Record<AppLang, PlayTranslations> = {
       notesOn: 'Notes mode on',
       notesOff: 'Notes mode off',
       newGameReady: (difficulty) => `New ${EN_DIFFICULTIES[difficulty].toLowerCase()} puzzle ready`,
+      dailyReady: 'Daily puzzle ready',
       solved: 'Puzzle solved!',
     },
     board: {
@@ -188,6 +228,8 @@ export const PLAY_TRANSLATIONS: Record<AppLang, PlayTranslations> = {
     win: {
       title: 'Puzzle solved!',
       subtitle: 'Nicely done. Ready for another round?',
+      dailySubtitle: (streak) => `Streak: ${enDays(streak)}. There is a new puzzle every day.`,
+      newBest: 'New best time!',
       difficultyLabel: 'Difficulty',
       timeLabel: 'Time',
       hintsLabel: 'Hints',
@@ -199,6 +241,7 @@ export const PLAY_TRANSLATIONS: Record<AppLang, PlayTranslations> = {
     page: {
       title: 'Sudoku',
       newGame: 'Nuevo juego',
+      stats: 'Estadísticas',
       timerLabel: 'Tiempo transcurrido',
       loading: 'Generando tablero…',
       generationFailed: 'No se pudo generar el tablero.',
@@ -206,6 +249,21 @@ export const PLAY_TRANSLATIONS: Record<AppLang, PlayTranslations> = {
       fullButWrong: 'El tablero está lleno, pero al menos un número es incorrecto.',
     },
     difficulties: ES_DIFFICULTIES,
+    daily: {
+      title: 'Sudoku del día',
+      badge: 'Del día',
+      solved: 'Resuelto',
+      days: esDays,
+    },
+    stats: {
+      level: 'Nivel',
+      won: 'Ganados',
+      best: 'Mejor tiempo',
+      noBest: 'ninguno todavía',
+      bestHint: 'Solo cuentan los juegos sin pistas.',
+      dailyWon: 'Resueltos',
+      streak: 'Racha actual',
+    },
     confirmAbandon: {
       title: '¿Empezar un juego nuevo?',
       text: 'Se perderá tu progreso actual.',
@@ -225,6 +283,7 @@ export const PLAY_TRANSLATIONS: Record<AppLang, PlayTranslations> = {
       notesOff: 'Modo notas desactivado',
       newGameReady: (difficulty) =>
         `Tablero nuevo listo, nivel ${ES_DIFFICULTIES[difficulty].toLowerCase()}`,
+      dailyReady: 'Sudoku del día listo',
       solved: '¡Tablero resuelto!',
     },
     board: {
@@ -283,6 +342,8 @@ export const PLAY_TRANSLATIONS: Record<AppLang, PlayTranslations> = {
     win: {
       title: '¡Tablero resuelto!',
       subtitle: '¡Bien hecho! ¿Listo para otra partida?',
+      dailySubtitle: (streak) => `Racha: ${esDays(streak)}. Cada día hay un sudoku nuevo.`,
+      newBest: '¡Nuevo mejor tiempo!',
       difficultyLabel: 'Dificultad',
       timeLabel: 'Tiempo',
       hintsLabel: 'Pistas',

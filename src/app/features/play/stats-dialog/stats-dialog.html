@@ -1,0 +1,44 @@
+<table class="levels">
+  <thead>
+    <tr>
+      <th scope="col">{{ t().stats.level }}</th>
+      <th scope="col">{{ t().stats.won }}</th>
+      <th scope="col">{{ t().stats.best }}</th>
+    </tr>
+  </thead>
+  <tbody>
+    @for (row of rows(); track row.difficulty) {
+      <tr>
+        <th scope="row">{{ t().difficulties[row.difficulty] }}</th>
+        <td>{{ row.won }}</td>
+        <td>
+          @if (row.best) {
+            <span aria-hidden="true">{{ row.best }}</span>
+            <span class="visually-hidden">{{ row.spokenBest }}</span>
+          } @else {
+            <span aria-hidden="true">–</span>
+            <span class="visually-hidden">{{ t().stats.noBest }}</span>
+          }
+        </td>
+      </tr>
+    }
+  </tbody>
+</table>
+<p class="hint">{{ t().stats.bestHint }}</p>
+
+<section class="daily" aria-labelledby="stats-daily">
+  <h3 class="daily__title" id="stats-daily">
+    <tui-icon icon="@tui.calendar-days" aria-hidden="true" />
+    {{ t().daily.title }}
+  </h3>
+  <dl class="daily__list">
+    <div>
+      <dt>{{ t().stats.dailyWon }}</dt>
+      <dd>{{ stats().daily.won }}</dd>
+    </div>
+    <div>
+      <dt>{{ t().stats.streak }}</dt>
+      <dd>{{ t().daily.days(streak()) }}</dd>
+    </div>
+  </dl>
+</section>

@@ -5,7 +5,9 @@
     <div class="status">
       <p class="status__game">
         @if (store.game(); as game) {
-          <span class="status__level">{{ t().difficulties[game.puzzle.difficulty] }}</span>
+          <span class="status__level">{{
+            game.puzzle.day ? t().daily.badge : t().difficulties[game.puzzle.difficulty]
+          }}</span>
           @if (settings.showTimer()) {
             <span class="status__time" role="timer" [attr.aria-label]="spokenTime()">
               {{ time() }}
@@ -16,6 +18,18 @@
         }
       </p>
 
+      <button
+        appearance="flat"
+        iconStart="@tui.chart-no-axes-column"
+        size="s"
+        tuiIconButton
+        type="button"
+        class="status__stats"
+        [title]="t().page.stats"
+        (click)="openStats()"
+      >
+        {{ t().page.stats }}
+      </button>
       <button
         appearance="primary"
         iconStart="@tui.plus"
@@ -32,8 +46,22 @@
       </button>
       <ng-template #levels>
         <tui-data-list>
+          <button role="menuitem" tuiOption type="button" (click)="requestDaily()">
+            {{ t().daily.title }}
+            @if (dailySolved()) {
+              <span class="solved">
+                <tui-icon icon="@tui.check" aria-hidden="true" />
+                {{ t().daily.solved }}
+              </span>
+            }
+          </button>
           @for (level of difficulties; track level) {
-            <button role="menuitem" tuiOption type="button" (click)="requestGame(level)">
+            <button
+              role="menuitem"
+              tuiOption
+              type="button"
+              (click)="requestGame({ difficulty: level })"
+            >
               {{ t().difficulties[level] }}
             </button>
           }
@@ -95,12 +123,21 @@
 <ng-template let-id="id" [tuiDialogOptions]="{ size: 's' }" [(tuiDialog)]="winOpen">
   @if (store.game(); as game) {
     <app-win-dialog
+      [dailyStreak]="game.puzzle.day ? stats.streakOn(game.puzzle.day) : null"
       [difficulty]="game.puzzle.difficulty"
       [elapsedSeconds]="game.elapsedSeconds"
       [hintsUsed]="game.hintsUsed"
+      [newBest]="store.newBest()"
       [titleId]="id"
       (dismiss)="winOpen.set(false)"
       (newGame)="newGameFromWin($event)"
     />
   }
+</ng-template>
+
+<ng-template let-id="id" [tuiDialogOptions]="{ size: 's' }" [(tuiDialog)]="statsOpen">
+  <header tuiHeader>
+    <h2 tuiTitle [id]="id">{{ t().page.stats }}</h2>
+  </header>
+  <app-stats-dialog [stats]="stats.stats()" [streak]="stats.streakOn(today())" />
 </ng-template>

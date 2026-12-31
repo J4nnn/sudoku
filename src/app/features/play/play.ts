@@ -13,12 +13,15 @@ import {
   TuiDialog,
   TuiDialogService,
   TuiDropdown,
+  TuiIcon,
   TuiNotification,
   TuiTitle,
 } from '@taiga-ui/core';
 import { TUI_CONFIRM, type TuiConfirmData } from '@taiga-ui/kit';
+import { TuiHeader } from '@taiga-ui/layout';
 import { I18nService } from '../../core/i18n.service';
 import { SettingsPanel } from '../../core/settings-panel';
+import { DAILY_DIFFICULTY, dayOf } from '../../game/daily';
 import {
   CELL_COUNT,
   DIFFICULTIES,
@@ -31,13 +34,15 @@ import {
   hasNote,
   rowOf,
 } from '../../game/model';
-import { GamePhase, GameStore } from '../../state/game.store';
+import { GamePhase, GameRequest, GameStore } from '../../state/game.store';
 import { SettingsStore } from '../../state/settings.store';
+import { StatsStore } from '../../state/stats.store';
 import { Board } from './board/board';
 import { formatSpokenTime, formatTime } from './format-time';
 import { Keypad } from './keypad/keypad';
 import { PLAY_TRANSLATIONS } from './play.i18n';
 import { ShortcutCommand, commandFor, moveCell } from './shortcuts';
+import { StatsDialog } from './stats-dialog/stats-dialog';
 import { WinDialog } from './win-dialog/win-dialog';
 
 const EMPTY_GRID: Grid = Array.from({ length: CELL_COUNT }, () => 0 as const);
@@ -49,10 +54,13 @@ const EMPTY_NOTES: readonly Notes[] = Array.from({ length: CELL_COUNT }, () => N
   imports: [
     Board,
     Keypad,
+    StatsDialog,
     TuiButton,
     TuiDataList,
     TuiDialog,
     TuiDropdown,
+    TuiHeader,
+    TuiIcon,
     TuiNotification,
     TuiTitle,
     WinDialog,
@@ -67,6 +75,7 @@ export class Play {
   private readonly settingsPanel = inject(SettingsPanel);
   protected readonly store = inject(GameStore);
   protected readonly settings = inject(SettingsStore);
+  protected readonly stats = inject(StatsStore);
   protected readonly t = this.i18n.localize(PLAY_TRANSLATIONS);
 
   protected readonly difficulties = DIFFICULTIES;
@@ -75,6 +84,10 @@ export class Play {
 
   protected readonly menuOpen = signal(false);
   protected readonly winOpen = signal(false);
+  protected readonly statsOpen = signal(false);
+  /** Read again whenever something shows it: the page can stay open past midnight. */
+  protected readonly today = signal('');
+  protected readonly dailySolved = computed(() => this.stats.solvedOn(this.today()));
   private readonly confirmOpen = signal(false);
   /** Read out by screen readers; the board itself doesn't report changes. */
   protected readonly announcement = signal('');
@@ -99,14 +112,32 @@ export class Play {
       untracked(() => this.onPhaseChange(previous, phase));
       previous = phase;
     });
+    effect(() => {
+      if (this.menuOpen()) untracked(() => this.refreshStats());
+    });
+  }
+
+  protected requestDaily(): void {
+    const day = dayOf(new Date());
+    if (this.playing() && this.store.game()?.puzzle.day === day) {
+      // Already playing it: choosing it again must not start it over.
+      this.menuOpen.set(false);
+      return;
+    }
+    this.requestGame({ difficulty: DAILY_DIFFICULTY, day });
+  }
+
+  protected openStats(): void {
+    this.refreshStats();
+    this.statsOpen.set(true);
   }
 
   /** Asks first when there are moves to lose. */
-  protected requestGame(difficulty: Difficulty): void {
+  protected requestGame(request: GameRequest): void {
     this.menuOpen.set(false);
     const inProgress = this.playing() && (this.store.game()?.undoStack.length ?? 0) > 0;
     if (!inProgress) {
-      this.newGame(difficulty);
+      this.newGame(request);
       return;
     }
 
@@ -115,7 +146,7 @@ export class Play {
     this.confirmOpen.set(true);
     this.dialogs.open<boolean>(TUI_CONFIRM, { label: title, size: 's', data }).subscribe({
       next: (confirmed) => {
-        if (confirmed) this.newGame(difficulty);
+        if (confirmed) this.newGame(request);
       },
       complete: () => this.confirmOpen.set(false),
     });
@@ -193,7 +224,7 @@ export class Play {
 
   protected newGameFromWin(difficulty: Difficulty): void {
     this.winOpen.set(false);
-    this.newGame(difficulty);
+    this.newGame({ difficulty });
   }
 
   private run(command: ShortcutCommand): void {
@@ -215,8 +246,8 @@ export class Play {
     }
   }
 
-  private newGame(difficulty: Difficulty): void {
-    void this.store.newGame(difficulty);
+  private newGame({ difficulty, day }: GameRequest): void {
+    void this.store.newGame(difficulty, day);
   }
 
   private onPhaseChange(previous: GamePhase | null, phase: GamePhase): void {
@@ -226,12 +257,25 @@ export class Play {
       this.announce(say.solved);
     } else if (previous === 'generating' && phase === 'playing' && !this.store.generationFailed()) {
       const game = this.store.game();
-      if (game) this.announce(say.newGameReady(game.puzzle.difficulty));
+      if (!game) return;
+      const { day, difficulty } = game.puzzle;
+      this.announce(day ? say.dailyReady : say.newGameReady(difficulty));
     }
   }
 
+  private refreshStats(): void {
+    this.today.set(dayOf(new Date()));
+    this.stats.load();
+  }
+
   private overlayOpen(): boolean {
-    return this.settingsPanel.open() || this.winOpen() || this.confirmOpen() || this.menuOpen();
+    return (
+      this.settingsPanel.open() ||
+      this.winOpen() ||
+      this.statsOpen() ||
+      this.confirmOpen() ||
+      this.menuOpen()
+    );
   }
 
   private changes(action: () => void): boolean {

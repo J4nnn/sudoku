@@ -41,6 +41,13 @@
   color: var(--tui-text-secondary);
 }
 
+.win__best {
+  margin: 0;
+  font: var(--tui-typography-body-m);
+  font-weight: 600;
+  color: var(--app-accent-yellow-text);
+}
+
 .stats {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
