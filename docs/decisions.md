@@ -15,6 +15,6 @@
 - Language lives in the URL; `/` opens the saved language, `/es` is never redirected.
 - Settings belong to the shell, so they work on the 404 page and stay open while the language changes.
 - `vercel.json` lists routes explicitly so unknown URLs answer 404.
-- No Open Graph image yet.
+- The images for shared links, one per language, are committed (`public/og-*.png`) instead of drawn on every build; `bun run generate:og` draws them from the light palette, the fonts and the game's own generator.
 - The settings dialog ships in the main bundle (7 kB compressed). Loaded on demand, a failed download left the game without a keyboard until reload; the bundle warning went from 600 to 700 kB for it.
 - `N` and `H` need the focus on the board or the keypad, but digits work anywhere on the page once a cell is selected: they do nothing without one and can be undone.

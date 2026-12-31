@@ -101,6 +101,11 @@ All state is stored in browser `localStorage`:
 - `lang-preference` — saved language (`en` or `es`); used when opening `/` (never redirects away from `/es`).
 - `tuiDark` — Taiga UI's light/dark theme preference.
 
+## Images for shared links
+
+`public/og-en.png` and `public/og-es.png` are drawn by `bun run generate:og`. Run it after changing
+the texts in `scripts/generate-og.ts` or the light palette, and commit the result.
+
 ## Tests
 
 Unit tests use Vitest via `ng test` and live next to the files they test (`*.spec.ts`).
