@@ -14,8 +14,17 @@
   }
 }
 
+// At least as tall as the window, so the footer stays at the bottom of short pages.
+.shell {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 100dvh;
+}
+
 .page {
   display: block;
+  flex: 1 0 auto;
+  inline-size: calc(100% - 2 * var(--page-gutter));
   max-inline-size: var(--page-max-width);
   margin-inline: auto;
   padding-inline: var(--page-gutter);
