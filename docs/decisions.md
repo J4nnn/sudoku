@@ -6,6 +6,9 @@
 - Errors are compared with the solution, since it is unique; a full but wrong board always says so, even with error highlighting off, without pointing at the cell.
 - Hints reveal a digit, count in the result, and undoing one doesn't give it back.
 - A won game is locked; the win dialog only opens at the moment of winning, not when a finished game is restored.
+- The day seeds the generator, so everybody gets the same daily puzzle without a server. A change to the generator changes the puzzles; `daily.spec.ts` pins one to make that visible.
+- The daily puzzle is always medium, and its day is the player's own, not UTC: it changes at their midnight.
+- Statistics stay in the browser: no accounts, and clearing the site data loses them.
 - The timer pauses in hidden tabs; there is no pause button.
 - The first visit starts an easy game right away.
 - Theme setting is light or dark; until chosen it follows the system.

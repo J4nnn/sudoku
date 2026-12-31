@@ -1,5 +1,6 @@
 import { DestroyRef, Injectable, PLATFORM_ID, inject } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
+import { dailyPuzzle } from '../game/daily';
 import { generatePuzzle } from '../game/generator';
 import { Difficulty, Puzzle } from '../game/model';
 import type { PuzzleReply, PuzzleRequest } from './puzzle.worker';
@@ -28,14 +29,15 @@ export class PuzzleGenerator {
     });
   }
 
-  generate(difficulty: Difficulty): Promise<Puzzle> {
+  /** A random puzzle, or the daily one when `day` is given. */
+  generate(difficulty: Difficulty, day?: string): Promise<Puzzle> {
     if (this.destroyed) {
       return Promise.reject(new Error('The puzzle generator was destroyed'));
     }
     this.worker ??= this.createWorker();
     return this.worker
-      ? this.askWorker(this.worker, difficulty)
-      : this.generateOnMainThread(difficulty);
+      ? this.askWorker(this.worker, difficulty, day)
+      : this.generateOnMainThread(difficulty, day);
   }
 
   private createWorker(): Worker | null {
@@ -53,9 +55,9 @@ export class PuzzleGenerator {
     return worker;
   }
 
-  private askWorker(worker: Worker, difficulty: Difficulty): Promise<Puzzle> {
+  private askWorker(worker: Worker, difficulty: Difficulty, day?: string): Promise<Puzzle> {
     return new Promise((resolve, reject) => {
-      const request: PuzzleRequest = { id: ++this.lastId, difficulty };
+      const request: PuzzleRequest = { id: ++this.lastId, difficulty, day };
       this.pending.set(request.id, { resolve, reject });
       try {
         worker.postMessage(request);
@@ -66,11 +68,11 @@ export class PuzzleGenerator {
     });
   }
 
-  private async generateOnMainThread(difficulty: Difficulty): Promise<Puzzle> {
+  private async generateOnMainThread(difficulty: Difficulty, day?: string): Promise<Puzzle> {
     // Lets the browser paint the loading state before the thread is busy.
     await new Promise((resolve) => setTimeout(resolve));
     if (this.destroyed) throw new Error('The puzzle generator was destroyed');
-    return generatePuzzle(difficulty);
+    return day === undefined ? generatePuzzle(difficulty) : dailyPuzzle(day);
   }
 
   private settle(reply: PuzzleReply): void {

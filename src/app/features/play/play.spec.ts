@@ -1,8 +1,10 @@
 import { Component } from '@angular/core';
-import { TestBed } from '@angular/core/testing';
+import type { Mock } from 'vitest';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { TuiRoot, provideTaiga } from '@taiga-ui/core';
 import { SettingsPanel } from '../../core/settings-panel';
+import { dayOf } from '../../game/daily';
 import { generatePuzzle } from '../../game/generator';
 import { Digit, Puzzle } from '../../game/model';
 import { GameStore } from '../../state/game.store';
@@ -15,11 +17,11 @@ class Page {}
 
 describe('Play', () => {
   let puzzle: Puzzle;
-  let generate: ReturnType<typeof vi.fn>;
+  let generate: Mock<PuzzleGenerator['generate']>;
 
   beforeEach(() => {
     puzzle = generatePuzzle('easy');
-    generate = vi.fn(() => Promise.resolve(puzzle));
+    generate = vi.fn<PuzzleGenerator['generate']>(() => Promise.resolve(puzzle));
     TestBed.configureTestingModule({
       imports: [Page],
       providers: [
@@ -230,7 +232,89 @@ describe('Play', () => {
     await vi.waitFor(() => expect(button('Start new game')).toBeDefined());
     expect(generate).toHaveBeenCalledTimes(2);
     button('Start new game')?.click();
-    await vi.waitFor(() => expect(generate).toHaveBeenLastCalledWith('hard'));
+    await vi.waitFor(() => expect(generate).toHaveBeenLastCalledWith('hard', undefined));
     expect(generate).toHaveBeenCalledTimes(3);
+  });
+
+  describe('daily puzzle and statistics', () => {
+    const today = () => dayOf(new Date());
+
+    beforeEach(() => {
+      localStorage.clear();
+      generate.mockImplementation(async (_level, day) => {
+        // Like the worker, answers after the page has shown that it is generating.
+        await new Promise((resolve) => setTimeout(resolve, 20));
+        return day ? { ...puzzle, difficulty: 'medium', day } : puzzle;
+      });
+    });
+
+    afterEach(() => localStorage.clear());
+
+    async function chooseDaily(fixture: ComponentFixture<unknown>) {
+      button('New game')?.click();
+      await fixture.whenStable();
+      const item = document.querySelector<HTMLElement>('[role=menuitem]');
+      expect(item?.textContent).toContain('Daily puzzle');
+      const text = item?.textContent;
+      item?.click();
+      await fixture.whenStable();
+      return text;
+    }
+
+    it('starts the daily puzzle, and keeps it when it is chosen again', async () => {
+      const { fixture, store, el } = await render();
+      expect(await chooseDaily(fixture)).not.toContain('Solved');
+      await vi.waitFor(() => expect(store.game()?.puzzle.day).toBe(today()));
+      await fixture.whenStable();
+      expect(generate).toHaveBeenLastCalledWith('medium', today());
+      expect(el.querySelector('.status__level')?.textContent).toBe('Daily');
+      expect(live(el)).toBe('Daily puzzle ready');
+
+      store.select(firstEmpty());
+      press(String(puzzle.solution[firstEmpty()]));
+      await vi.waitFor(() => expect(document.querySelector('[role=menuitem]')).toBeNull());
+      await chooseDaily(fixture);
+      expect(button('Keep playing')).toBeUndefined();
+      expect(generate).toHaveBeenCalledTimes(2);
+      expect(store.canUndo()).toBe(true);
+    });
+
+    it('retries a daily puzzle that failed, not a random one', async () => {
+      const { fixture, store } = await render();
+      generate.mockRejectedValueOnce(new Error('no'));
+      await store.newGame('medium', '2027-01-01');
+      await fixture.whenStable();
+      button('Try again')?.click();
+      await vi.waitFor(() => expect(store.game()?.puzzle.day).toBe('2027-01-01'));
+    });
+
+    it('shows the streak on winning, and marks the daily puzzle as solved', async () => {
+      const { fixture, store } = await render();
+      await store.newGame('medium', today());
+      await fixture.whenStable();
+      solve(store);
+      await fixture.whenStable();
+      await vi.waitFor(() =>
+        expect(document.querySelector('app-win-dialog')?.textContent).toContain('Streak: 1 day.'),
+      );
+      button('Close')?.click();
+      await vi.waitFor(() => expect(document.querySelector('app-win-dialog')).toBeNull());
+      expect(await chooseDaily(fixture)).toContain('Solved');
+    });
+
+    it('opens the statistics, which hold the keyboard', async () => {
+      const { fixture, store } = await render();
+      solve(store);
+      await fixture.whenStable();
+      await vi.waitFor(() => expect(button('Close')).toBeDefined());
+      button('Close')?.click();
+      await vi.waitFor(() => expect(document.querySelector('app-win-dialog')).toBeNull());
+
+      button('Statistics')?.click();
+      await vi.waitFor(() =>
+        expect(document.querySelector('app-stats-dialog tbody tr')?.textContent).toContain('Easy1'),
+      );
+      expect(press('ArrowDown').defaultPrevented).toBe(false);
+    });
   });
 });

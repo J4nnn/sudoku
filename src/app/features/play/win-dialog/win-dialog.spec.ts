@@ -12,6 +12,8 @@ import { WinDialog } from './win-dialog';
       [difficulty]="difficulty()"
       [elapsedSeconds]="elapsedSeconds()"
       [hintsUsed]="hintsUsed()"
+      [dailyStreak]="dailyStreak()"
+      [newBest]="newBest()"
       (newGame)="started.push($event)"
       (dismiss)="dismissed = dismissed + 1"
     />
@@ -21,6 +23,8 @@ class WinHost {
   readonly difficulty = signal<Difficulty>('medium');
   readonly elapsedSeconds = signal(185);
   readonly hintsUsed = signal(2);
+  readonly dailyStreak = signal<number | null>(null);
+  readonly newBest = signal(false);
   readonly started: Difficulty[] = [];
   dismissed = 0;
 }
@@ -73,5 +77,22 @@ describe('WinDialog', () => {
     const dismissBtn = el.querySelector<HTMLButtonElement>('button.actions__dismiss')!;
     dismissBtn.click();
     expect(host.dismissed).toBe(1);
+  });
+
+  it('tells a new best time and the daily streak only when there is one', async () => {
+    const { fixture, host, el } = await setup('/');
+    expect(el.textContent).not.toContain('New best time!');
+    expect(el.textContent).not.toContain('Streak');
+
+    host.newBest.set(true);
+    host.dailyStreak.set(3);
+    await fixture.whenStable();
+    expect(el.textContent).toContain('New best time!');
+    expect(el.textContent).toContain('Streak: 3 days.');
+
+    await TestBed.inject(Router).navigateByUrl('/es');
+    await fixture.whenStable();
+    expect(el.textContent).toContain('¡Nuevo mejor tiempo!');
+    expect(el.textContent).toContain('Racha: 3 días.');
   });
 });

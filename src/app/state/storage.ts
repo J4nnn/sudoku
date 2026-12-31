@@ -1,3 +1,4 @@
+import { isDay } from '../game/daily';
 import {
   ALL_NOTES,
   CELL_COUNT,
@@ -21,6 +22,7 @@ import {
 
 export const GAME_STORAGE_KEY = 'sudoku:game';
 export const SETTINGS_STORAGE_KEY = 'sudoku:settings';
+export const STATS_STORAGE_KEY = 'sudoku:stats';
 export const STORAGE_VERSION = 1;
 
 export interface Settings {
@@ -33,6 +35,30 @@ export const DEFAULT_SETTINGS: Settings = {
   highlightErrors: true,
   showTimer: true,
   autoRemoveNotes: true,
+};
+
+export interface LevelStats {
+  readonly won: number;
+  /** Fastest win without hints, or null when there is none. */
+  readonly bestSeconds: number | null;
+}
+
+export interface Stats {
+  readonly levels: Readonly<Record<Difficulty, LevelStats>>;
+  readonly daily: {
+    readonly won: number;
+    /** Days in a row up to `lastDay`. */
+    readonly streak: number;
+    /** The latest day whose puzzle was solved. */
+    readonly lastDay: string | null;
+  };
+}
+
+const NO_WINS: LevelStats = { won: 0, bestSeconds: null };
+
+export const EMPTY_STATS: Stats = {
+  levels: { easy: NO_WINS, medium: NO_WINS, hard: NO_WINS },
+  daily: { won: 0, streak: 0, lastDay: null },
 };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -284,6 +310,7 @@ export function loadGame(): GameState | null {
       difficulty,
       givens,
       solution,
+      ...(isDay(rawPuzzle['day']) ? { day: rawPuzzle['day'] } : {}),
     },
     values,
     notes,
@@ -369,6 +396,55 @@ export function saveSettings(settings: Settings): void {
       autoRemoveNotes: settings.autoRemoveNotes,
     };
     localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(payload));
+  } catch {
+    // Storage unavailable or quota exceeded.
+  }
+}
+
+function parseLevelStats(raw: unknown): LevelStats {
+  if (!isRecord(raw) || !isNonNegativeWholeNumber(raw['won'])) {
+    return NO_WINS;
+  }
+  const best = raw['bestSeconds'];
+  return { won: raw['won'], bestSeconds: isNonNegativeWholeNumber(best) ? best : null };
+}
+
+/** Damaged parts read as empty, so one bad value doesn't cost the player the rest. */
+export function loadStats(): Stats | null {
+  let parsed: unknown;
+  try {
+    const raw = localStorage.getItem(STATS_STORAGE_KEY);
+    if (raw === null) {
+      return null;
+    }
+    parsed = JSON.parse(raw);
+  } catch {
+    return null;
+  }
+
+  if (!isRecord(parsed) || parsed['version'] !== STORAGE_VERSION) {
+    return null;
+  }
+
+  const levels = isRecord(parsed['levels']) ? parsed['levels'] : {};
+  const daily = isRecord(parsed['daily']) ? parsed['daily'] : {};
+  const { won, streak, lastDay } = daily;
+  return {
+    levels: {
+      easy: parseLevelStats(levels['easy']),
+      medium: parseLevelStats(levels['medium']),
+      hard: parseLevelStats(levels['hard']),
+    },
+    daily:
+      isNonNegativeWholeNumber(won) && isNonNegativeWholeNumber(streak) && isDay(lastDay)
+        ? { won, streak, lastDay }
+        : EMPTY_STATS.daily,
+  };
+}
+
+export function saveStats(stats: Stats): void {
+  try {
+    localStorage.setItem(STATS_STORAGE_KEY, JSON.stringify({ version: STORAGE_VERSION, ...stats }));
   } catch {
     // Storage unavailable or quota exceeded.
   }

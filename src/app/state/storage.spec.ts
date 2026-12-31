@@ -2,13 +2,18 @@ import { createGame, enterDigit, revealCell, tick, toggleNote, undo } from '../g
 import { CellValue, Grid, Puzzle, noteBit } from '../game/model';
 import {
   DEFAULT_SETTINGS,
+  EMPTY_STATS,
   GAME_STORAGE_KEY,
   SETTINGS_STORAGE_KEY,
+  STATS_STORAGE_KEY,
   STORAGE_VERSION,
+  Stats,
   loadGame,
   loadSettings,
+  loadStats,
   saveGame,
   saveSettings,
+  saveStats,
 } from './storage';
 
 const SOLUTION: Grid = [
@@ -348,5 +353,58 @@ describe('storage', () => {
     expect(() => saveSettings(DEFAULT_SETTINGS)).not.toThrow();
     expect(loadGame()).toBeNull();
     expect(loadSettings()).toBeNull();
+  });
+
+  it('keeps the day of a daily puzzle, and drops one that is not a day', () => {
+    saveGame(createGame({ ...PUZZLE, day: '2027-01-01' }));
+    expect(loadGame()?.puzzle.day).toBe('2027-01-01');
+
+    writeRawGameRecord({ puzzle: { ...PUZZLE, day: '2027-02-30' } });
+    expect(loadGame()?.puzzle).toEqual(PUZZLE);
+  });
+
+  describe('statistics', () => {
+    const STATS: Stats = {
+      levels: { ...EMPTY_STATS.levels, medium: { won: 4, bestSeconds: 301 } },
+      daily: { won: 2, streak: 1, lastDay: '2027-01-01' },
+    };
+
+    const write = (patch: Record<string, unknown>) =>
+      localStorage.setItem(STATS_STORAGE_KEY, JSON.stringify({ version: 1, ...STATS, ...patch }));
+
+    it('reads back what it saved, and nothing when there is nothing', () => {
+      expect(loadStats()).toBeNull();
+      saveStats(STATS);
+      expect(loadStats()).toEqual(STATS);
+    });
+
+    it('ignores text that is not JSON and other versions', () => {
+      localStorage.setItem(STATS_STORAGE_KEY, '{');
+      expect(loadStats()).toBeNull();
+      write({ version: 2 });
+      expect(loadStats()).toBeNull();
+    });
+
+    it('reads only the damaged parts as empty', () => {
+      write({ daily: { won: 2, streak: 1, lastDay: 'yesterday' } });
+      expect(loadStats()).toEqual({ ...STATS, daily: EMPTY_STATS.daily });
+
+      write({ levels: { easy: { won: -1 }, medium: { won: 4, bestSeconds: 'fast' } } });
+      expect(loadStats()).toEqual({
+        ...STATS,
+        levels: { ...EMPTY_STATS.levels, medium: { won: 4, bestSeconds: null } },
+      });
+    });
+
+    it('survives a storage that throws', () => {
+      vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+        throw new Error('full');
+      });
+      vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+        throw new Error('blocked');
+      });
+      expect(() => saveStats(STATS)).not.toThrow();
+      expect(loadStats()).toBeNull();
+    });
   });
 });
