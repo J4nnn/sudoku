@@ -10,6 +10,8 @@ export interface Translations {
   meta: {
     title: string;
     description: string;
+    /** Describes the image shown with a shared link. */
+    imageAlt: string;
     locale: string;
   };
   header: {
@@ -41,6 +43,7 @@ export const translations: Record<AppLang, Translations> = {
       title: 'Sudoku — play free in your browser',
       description:
         'Play free, distraction-free Sudoku in English and Spanish with pencil notes, hints, undo/redo, and light/dark themes.',
+      imageAlt: 'A Sudoku board halfway through a game, next to the name of the site.',
       locale: 'en_US',
     },
     header: {
@@ -69,6 +72,7 @@ export const translations: Record<AppLang, Translations> = {
       title: 'Sudoku — juega gratis en tu navegador',
       description:
         'Juega Sudoku gratis y sin distracciones en inglés y español con notas, pistas, deshacer/rehacer y tema claro/oscuro.',
+      imageAlt: 'Un tablero de sudoku a mitad de partida, junto al nombre del sitio.',
       locale: 'es_CO',
     },
     header: {

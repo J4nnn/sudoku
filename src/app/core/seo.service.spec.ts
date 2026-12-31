@@ -43,7 +43,7 @@ describe('SeoService', () => {
     TestBed.tick();
   }
 
-  it('sets English metadata, canonical and hreflang links on / without og:image', async () => {
+  it('sets English metadata, canonical and hreflang links on /', async () => {
     await go('/');
 
     expect(title.getTitle()).toBe(translations.en.meta.title);
@@ -51,8 +51,10 @@ describe('SeoService', () => {
     expect(meta.getTag('property="og:url"')?.content).toBe(`${SITE_CONFIG.siteUrl}/`);
     expect(meta.getTag('property="og:locale"')?.content).toBe('en_US');
     expect(meta.getTag('property="og:locale:alternate"')?.content).toBe('es_CO');
-    expect(meta.getTag('property="og:image"')).toBeNull();
-    expect(meta.getTag('name="twitter:card"')?.content).toBe('summary');
+    expect(meta.getTag('property="og:image"')?.content).toBe(`${SITE_CONFIG.siteUrl}/og-en.png`);
+    expect(meta.getTag('property="og:image:alt"')?.content).toBe(translations.en.meta.imageAlt);
+    expect(meta.getTag('name="twitter:image"')?.content).toBe(`${SITE_CONFIG.siteUrl}/og-en.png`);
+    expect(meta.getTag('name="twitter:card"')?.content).toBe('summary_large_image');
     expect(meta.getTag('name="robots"')).toBeNull();
 
     expect(document.head.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(
@@ -76,6 +78,7 @@ describe('SeoService', () => {
 
     expect(title.getTitle()).toBe(translations.es.meta.title);
     expect(meta.getTag('property="og:url"')?.content).toBe(`${SITE_CONFIG.siteUrl}/es`);
+    expect(meta.getTag('property="og:image"')?.content).toBe(`${SITE_CONFIG.siteUrl}/og-es.png`);
     expect(meta.getTag('property="og:locale"')?.content).toBe('es_CO');
     expect(meta.getTag('property="og:locale:alternate"')?.content).toBe('en_US');
     expect(document.head.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(

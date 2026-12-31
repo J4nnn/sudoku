@@ -1,6 +1,6 @@
 import { DOCUMENT, Injectable, effect, inject } from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
-import { SITE_CONFIG, toCanonicalUrl } from './config';
+import { OG_IMAGE, SITE_CONFIG, ogImagePath, toCanonicalUrl } from './config';
 import { I18nService } from './i18n.service';
 import { LANGS, LANG_PATH, translations } from './translations';
 
@@ -32,6 +32,7 @@ export class SeoService {
 
       const otherLang = lang === 'en' ? 'es' : 'en';
       const url = toCanonicalUrl(LANG_PATH[lang]);
+      const image = `${SITE_CONFIG.siteUrl}${ogImagePath(lang)}`;
 
       this.title.setTitle(meta.title);
       this.meta.removeTag('name="robots"');
@@ -44,9 +45,15 @@ export class SeoService {
         property: 'og:locale:alternate',
         content: translations[otherLang].meta.locale,
       });
-      this.meta.updateTag({ name: 'twitter:card', content: 'summary' });
+      this.meta.updateTag({ property: 'og:image', content: image });
+      this.meta.updateTag({ property: 'og:image:width', content: String(OG_IMAGE.width) });
+      this.meta.updateTag({ property: 'og:image:height', content: String(OG_IMAGE.height) });
+      this.meta.updateTag({ property: 'og:image:alt', content: meta.imageAlt });
+      this.meta.updateTag({ name: 'twitter:card', content: 'summary_large_image' });
       this.meta.updateTag({ name: 'twitter:title', content: meta.title });
       this.meta.updateTag({ name: 'twitter:description', content: meta.description });
+      this.meta.updateTag({ name: 'twitter:image', content: image });
+      this.meta.updateTag({ name: 'twitter:image:alt', content: meta.imageAlt });
 
       this.setLink('canonical', url);
       for (const l of LANGS) this.setLink('alternate', toCanonicalUrl(LANG_PATH[l]), l);

@@ -8,12 +8,13 @@
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "lint": "eslint .",
-    "format": "prettier --write \"src/**/*.{ts,html,scss}\" \"*.{js,json}\"",
-    "format:check": "prettier --check \"src/**/*.{ts,html,scss}\" \"*.{js,json}\"",
+    "format": "prettier --write \"{src,scripts}/**/*.{ts,html,scss}\" \"*.{js,json}\"",
+    "format:check": "prettier --check \"{src,scripts}/**/*.{ts,html,scss}\" \"*.{js,json}\"",
+    "generate:og": "bun scripts/generate-og.ts",
     "prepare": "husky"
   },
   "lint-staged": {
-    "src/**/*.{ts,html,scss}": "prettier --write",
+    "{src,scripts}/**/*.{ts,html,scss}": "prettier --write",
     "*.{js,json}": "prettier --write"
   },
   "private": true,
@@ -46,6 +47,7 @@
     "@angular/cli": "22.3.2",
     "@angular/compiler-cli": "22.3.4",
     "@eslint/js": "10.0.1",
+    "@resvg/resvg-js": "2.6.2",
     "@types/node": "26.6.12",
     "angular-eslint": "22.9.0",
     "eslint": "10.17.0",

@@ -12,6 +12,13 @@ export const SITE_CONFIG = {
   portfolioUrl: 'https://www.j4nn.dev',
 } as const;
 
+/** Size of the images that `scripts/generate-og.ts` draws for shared links. */
+export const OG_IMAGE = { width: 1200, height: 630 } as const;
+
+export function ogImagePath(lang: AppLang): string {
+  return `/og-${lang}.png`;
+}
+
 /** The portfolio's page in the given language. */
 export function portfolioUrlFor(lang: AppLang): string {
   return `${SITE_CONFIG.portfolioUrl}${LANG_PATH[lang]}`;
