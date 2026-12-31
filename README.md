@@ -7,6 +7,8 @@ generated or restored in the browser.
 ## Features
 
 - Three difficulty levels (`easy`, `medium`, `hard`) graded by solving technique, not only clue count; hard puzzles never require guessing.
+- Daily puzzle: the same one for everybody each day, with a streak for solving them in a row.
+- Statistics: games won and best time per level, kept in the browser.
 - Web Worker puzzle generation with a main-thread fallback.
 - Pencil notes, auto-remove notes in peers, undo/redo, and hints.
 - Error highlighting against the unique solution, and a full-but-wrong check even when highlighting is off.
@@ -95,6 +97,7 @@ All state is stored in browser `localStorage`:
 
 - `sudoku:game` — current puzzle, values, notes, undo/redo stacks, hints used, elapsed seconds, and status (versioned JSON, validated on read).
 - `sudoku:settings` — `highlightErrors`, `showTimer`, and `autoRemoveNotes`.
+- `sudoku:stats` — games won and best time per level, and the daily puzzle's count, streak and last day solved.
 - `lang-preference` — saved language (`en` or `es`); used when opening `/` (never redirects away from `/es`).
 - `tuiDark` — Taiga UI's light/dark theme preference.
 

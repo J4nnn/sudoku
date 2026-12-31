@@ -34,6 +34,10 @@ grade(givens: Grid): Difficulty;
 // generator.ts — `random` returns [0, 1), Math.random by default
 generatePuzzle(difficulty: Difficulty, random?: () => number): Puzzle;
 
+// daily.ts — days are 'YYYY-MM-DD' in the player's time zone
+dailyPuzzle(day: string): Puzzle;                      // the same for everybody
+dayOf(date: Date): string;
+
 // hint.ts — which cell to reveal; null when nothing is left to fix
 findHintCell(values: Grid, solution: Grid, preferred: number | null): number | null;
 
@@ -53,12 +57,12 @@ isFull(state: GameState): boolean;
 ### State (`state/`)
 
 ```ts
-// storage.ts — keys 'sudoku:game' and 'sudoku:settings'
+// storage.ts — keys 'sudoku:game', 'sudoku:settings' and 'sudoku:stats'
 // Versioned JSON, validated on read. Bad data and blocked storage read as null, never throw.
 
 // puzzle-generator.ts
 class PuzzleGenerator {
-  generate(difficulty: Difficulty): Promise<Puzzle>;
+  generate(difficulty: Difficulty, day?: string): Promise<Puzzle>; // the daily one with a day
 }
 
 // settings.store.ts
@@ -67,6 +71,15 @@ class SettingsStore {
   readonly showTimer: Signal<boolean>; // default true
   readonly autoRemoveNotes: Signal<boolean>; // default true
   update(patch: Partial<Settings>): void;
+}
+
+// stats.store.ts
+class StatsStore {
+  readonly stats: Signal<Stats>;
+  load(): void;
+  record(game: GameState): boolean; // a game just won; true when it beat an earlier best time
+  streakOn(today: string): number;
+  solvedOn(day: string): boolean;
 }
 
 // game.store.ts
@@ -81,9 +94,10 @@ class GameStore {
   readonly canUndo: Signal<boolean>;
   readonly canRedo: Signal<boolean>;
   readonly generationFailed: Signal<boolean>; // an earlier game may still be in play
-  readonly requested: Signal<Difficulty>; // the level to retry
+  readonly requested: Signal<GameRequest>; // the level, and day if daily, to retry
+  readonly newBest: Signal<boolean>; // this win beat the level's best time
   start(): Promise<void>; // browser only: restore the saved game or make an easy one
-  newGame(difficulty: Difficulty): Promise<void>;
+  newGame(difficulty: Difficulty, day?: string): Promise<void>;
   select(cell: number | null): void;
   toggleNotesMode(): void;
   enter(digit: Digit, asNote?: boolean): void; // asNote defaults to notesMode
@@ -115,7 +129,11 @@ settingsChange: Partial<Settings>; darkChange: boolean; langChange: AppLang
 
 // win-dialog/ — <app-win-dialog>
 difficulty: Difficulty; elapsedSeconds: number; hintsUsed: number;
+dailyStreak: number | null; newBest: boolean;
 newGame: Difficulty; dismiss
+
+// stats-dialog/ — <app-stats-dialog>
+stats: Stats; streak: number;
 ```
 
 ## Behaviour
@@ -131,6 +149,11 @@ newGame: Difficulty; dismiss
   covers every conflict.
 - **Winning** means all 81 cells match the solution. A won game can't be edited, undone or
   redone, and the timer stops.
+- **Daily puzzle** is a medium one seeded by the player's date. Choosing it while playing it keeps
+  the game. A saved daily puzzle can be finished after its day.
+- **Statistics** count a win once, in the tab where it happens. Only games without hints set a
+  best time. Solving a daily puzzle again counts for nothing. The streak grows with each day in a
+  row and ends when a whole day goes by without solving its puzzle.
 - **Timer** runs only while the game is in play and the page is visible.
 - **Two tabs** share one saved game. A tab takes over what the other one saves, so neither
   overwrites the other's moves.
