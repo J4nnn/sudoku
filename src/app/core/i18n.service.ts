@@ -1,5 +1,5 @@
 import { DOCUMENT, Injectable, PLATFORM_ID, Signal, computed, effect, inject } from '@angular/core';
-import { isPlatformBrowser } from '@angular/common';
+import { Location, isPlatformBrowser } from '@angular/common';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router } from '@angular/router';
 import { filter, map } from 'rxjs';
@@ -30,12 +30,13 @@ export class I18nService {
   private readonly document = inject(DOCUMENT);
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
 
+  /** Until the first navigation ends, router.url reads '/' whatever the address is. */
   private readonly currentUrl = toSignal(
     this.router.events.pipe(
       filter((e) => e instanceof NavigationEnd),
       map((e) => e.urlAfterRedirects),
     ),
-    { initialValue: this.router.url },
+    { initialValue: this.router.navigated ? this.router.url : inject(Location).path() },
   );
 
   readonly lang = computed(() => langFromUrl(this.currentUrl()));

@@ -120,3 +120,7 @@ bun run test    # watch mode
 The Vercel project `sudoku` is connected to this repository: every push to `main` deploys to
 production, and other branches get a preview. To deploy by hand, run `vercel deploy --prod`
 from an up-to-date `main`.
+
+## License
+
+[MIT](LICENSE)

@@ -1,3 +1,4 @@
+import { Location } from '@angular/common';
 import { Component, PLATFORM_ID } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
@@ -57,6 +58,18 @@ describe('I18nService', () => {
   afterEach(() => {
     vi.restoreAllMocks();
     localStorage.clear();
+  });
+
+  it('takes the language from the address before the first navigation ends', () => {
+    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+    TestBed.inject(Location).go('/es?x=1#top');
+    expect(TestBed.inject(Router).navigated).toBe(false);
+
+    const early = TestBed.inject(I18nService);
+    expect(early.lang()).toBe('es');
+    expect(early.isHomeRoute()).toBe(true);
+    TestBed.tick();
+    expect(document.documentElement.lang).toBe('es');
   });
 
   it('derives lang, homePath, isHomeRoute, localize() and <html lang> from navigation', async () => {
