@@ -109,13 +109,6 @@ bun run test    # watch mode
 
 ## Deployment
 
-The app is deployed to the Vercel project `sudoku`. The GitHub repository is not connected to
-Vercel yet because Vercel's GitHub App does not have access to this repo, so production is
-deployed from an up-to-date `main` with:
-
-```bash
-vercel deploy --prod
-```
-
-Once the GitHub App has access to the repository, run `vercel git connect` so every push to
-`main` deploys automatically.
+The Vercel project `sudoku` is connected to this repository: every push to `main` deploys to
+production, and other branches get a preview. To deploy by hand, run `vercel deploy --prod`
+from an up-to-date `main`.
